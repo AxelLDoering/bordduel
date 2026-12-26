@@ -53,10 +53,10 @@ const syv=vend=>({
 function taarn(navn,id,lag,o,form){
   const B=[];lag.forEach((L,l)=>L.forEach(x=>B.push({l,x:375+x*o.b,y:o.y+l*o.h,z:o.z,tom:1})));
   const DK=B.map(a=>B.map((b,i)=>b.l===a.l+1&&Math.abs(b.x-a.x)<o.b*.6?i+2:-1).filter(i=>i>0));
-  return{navn,id,regel:'Vend et kort fra bunken. Du må tage et åbent kort, der er én højere eller én lavere, lige meget hvilken kulør. Det kort, du tager, bliver dit nye kort. Når alle kort oven på et kort er væk, vendes det. '+form+' Tag alle kortene, før bunken er brugt op!',
+  return{navn,id,regel:'Vend et kort fra bunken. Du må tage et åbent kort, der er én højere eller én lavere, lige meget hvilken kulør. Es og konge må også tage hinanden. Det kort, du tager, bliver dit nye kort. Når alle kort oven på et kort er væk, vendes det. '+form+' Tag alle kortene, før bunken er brugt op!',
     D:[{x:300,y:872,z:1.1,antal:1},{x:450,y:872,z:1.1},...B],DK,
     giv(b){const P=this.D.map((d,i)=>i<2?[]:[b.pop()*2+(DK[i-2].length?0:1)]);P[0]=b.map(n=>n*2);return P},
-    tag:(i,j)=>i>1&&!!kb.op[kb.P[i][j]],nabo(n){const h=top1(kb.P[1]);return h!==undefined&&Math.abs(va(h)-va(n))===1},
+    tag:(i,j)=>i>1&&!!kb.op[kb.P[i][j]],nabo(n){const h=top1(kb.P[1]);const d=h===undefined?0:Math.abs(va(h)-va(n));return d===1||d===12},
     kan(k,fra,til){return til===1&&fra>1&&this.nabo(k[0])},auto(k){return this.nabo(k[0])?1:-1},
     tryk(i){if(i||!kb.P[0].length)return false;kb.husk();const n=kb.P[0].pop();kb.P[1].push(n);kb.vend(n,1);beep(330,.07,'triangle',.16,480);return true},
     efter(){let q=0;DK.forEach((L,i)=>{const n=kb.P[i+2][0];if(n!==undefined&&!kb.op[n]&&L.every(d=>!kb.P[d].length))kb.vend(n,1,.12+q++*.08)})},
