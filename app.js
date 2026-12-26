@@ -1,5 +1,5 @@
 // ---------- styring ----------
-const GAMES=[hockey,tron,react,billard,golf,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,kb];
+const GAMES=[hockey,tron,react,billard,golf,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,mj,kb];
 let G=null,state='menu',score=[0,0],ready=[false,false],winner=-1,overIn=0,last=0,K=1,box={s:1,ox:0,oy:0,rot:false},quality=2;
 function point(s){score[s]++;if(G.goal&&score[s]>=G.goal)finish(s)}
 // 0 og 1: spilleren vandt, 2: uafgjort, 3: fælles spil slut
@@ -119,7 +119,7 @@ $('rays').innerHTML='<path fill="#ffe25c" d="'+Array.from({length:12},(_,i)=>{co
 $('logo').innerHTML=[...'Bordduel'].map((l,i)=>`<i style="animation-delay:${i*.06}s,${1.5+i*.09}s">${l}</i>`).join('');
 const GRN=['#2fbd5f','#0c6a38','#fff'],MRK=['#0f6a3b','#07321e','#fff'],ORA=['#ff9a1f','#b85e00','#fff'],HVI=['#fffdf2','#c9d9b8',INK];
 hockey.tile=GRN;tron.tile=MRK;react.tile=ORA;dots.tile=HVI;
-$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
+$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" class="${[hockey,mj,kb].includes(g)?'bred':''}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
 // små levende scener, tegnet om midten i en ramme på cirka 300 x 220
 const SCENE=[
   ()=>{ // hockey

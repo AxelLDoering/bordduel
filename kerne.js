@@ -11,7 +11,7 @@ let T=0;
 
 // ---------- gemt stilling ----------
 let save={t:[0,0],snd:true,rec:0};
-try{const s=JSON.parse(localStorage.getItem('bordduel'));if(s&&Array.isArray(s.t))save={t:[s.t[0]|0,s.t[1]|0],snd:s.snd!==false,rec:s.rec|0,kab:s.kab&&typeof s.kab==='object'?s.kab:{},jok:s.jok|0,kw:s.kw&&typeof s.kw==='object'?s.kw:{}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('bordduel'));if(s&&Array.isArray(s.t))save={t:[s.t[0]|0,s.t[1]|0],snd:s.snd!==false,rec:s.rec|0,kab:s.kab&&typeof s.kab==='object'?s.kab:{},mj:s.mj&&s.mj.spil&&s.mj.bedst?{spil:s.mj.spil,bedst:s.mj.bedst}:undefined,jok:s.jok|0,kw:s.kw&&typeof s.kw==='object'?s.kw:{}}}catch(e){}
 function store(){try{localStorage.setItem('bordduel',JSON.stringify(save))}catch(e){}}
 function showMenu(){$('t0').textContent=save.t[0];$('t1').textContent=save.t[1];$('snd').textContent='Lyd: '+(save.snd?'til':'fra')}
 

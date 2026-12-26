@@ -1,5 +1,5 @@
 # Bordduel
-Nitten små spil for to spillere ved samme iPad, og kabaler til én. Virker uden internet, når siden er åbnet én gang og føjet til hjemmeskærmen.
+Nitten små spil for to spillere ved samme iPad, og kabaler og mahjong til én. Virker uden internet, når siden er åbnet én gang og føjet til hjemmeskærmen.
 
 Skrifttypen Fredoka bruges under SIL Open Font License.
 
