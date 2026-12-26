@@ -168,9 +168,9 @@ const slim={name:'Slimalarm',solo:true,rule:'',goal:0,tile:['#3f2a78','#20124a',
     this.bund();const ph=this.ph;
     if(ph==='bog'){
       this.drys(20);label('Slimalarm',375,130,82,'#b6f04a','#1c1140');c.fillStyle='#fffdf2';rr(40,205,670,650,36);c.fill();
-      wrap('Den ene passer maskinen på iPad\'en. De andre har håndbogen på en telefon. Kig ikke på hinandens skærm. Snak sammen!',375,270,600,25,INK);
+      wrap('Den ene passer maskinen på iPad\'en. De andre har håndbogen på en anden enhed. Kig ikke på hinandens skærm. Snak sammen!',375,270,600,25,INK);
       const n=SLIMQR.length,s=8,x0=375-n*s/2,y0=350;c.fillStyle='#fff';rr(x0-22,y0-22,n*s+44,n*s+44,18);c.fill();c.fillStyle='#1c1140';SLIMQR.forEach((r,j)=>{const b=parseInt(r.slice(0,-5)||'0',16),l=parseInt(r.slice(-5),16);for(let i=0;i<n;i++){const k=n-1-i,on=k<20?l>>k&1:b>>(k-20)&1;if(on)c.fillRect(x0+i*s,y0+j*s,s+.4,s+.4)}});
-      text('Skan koden med telefonens kamera, eller skriv:',375,660,23,INK);text('axelldoering.github.io/bordduel/haandbog.html',375,700,25,'#6b3fd0');wrap('Telefonen skal bruge internet første gang. Man kan være flere om håndbogen.',375,775,560,22,'#4d5a68');
+      text('Skan koden med den anden enheds kamera, eller skriv:',375,660,23,INK);text('axelldoering.github.io/bordduel/haandbog.html',375,700,25,'#6b3fd0');wrap('Den skal bruge internet første gang. Man kan være flere om håndbogen.',375,775,560,22,'#4d5a68');
     }
     if(ph==='kort'){
       this.drys(80);c.fillStyle='#b6f04a';c.fillRect(0,-20,W,100);label('Slimalarm',375,48,52,'#fff','#1c1140');
