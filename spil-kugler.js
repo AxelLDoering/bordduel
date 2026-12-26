@@ -246,7 +246,7 @@ const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de h
     const q=this.st,n=q.kg.length,alle=n===5&&q.kg.every(k=>k[1]===q.kg[0][1]&&k[2]===q.kg[0][2]),konge=n===1&&q.kg[0][0]===0&&!this.K.some(k=>k.ude);
     const pk=alle?16:konge?6:2*n,ph=2*q.hul.length,pr=q.roedt||q.blegt?4:0,touche=!q.bande&&!pr,dir=q.dir||!q.hvide.length,fejl=touche||dir||q.skaev,pt=pk+ph+pr+(touche||dir?6:0),L=[];
     if(q.roedt)L.push('Rødt');else if(q.blegt)L.push('Blegt');if(alle)L.push('Alle fem');else if(konge)L.push('Kongen');else if(n)L.push(n+(n>1?' kegler':' kegle'));if(ph)L.push('hul');
-    return{pt,fejl,touche,dir,n,navn:fejl?(touche?'Touche':dir?'Direkte':'Skæve'):L.join(' + ')};
+    return{pt,fejl,touche,dir,n,navn:fejl?(!q.hvide.length&&!n?'Forbi':touche?'Touche':dir?'Direkte':'Skæve'):L.join(' + ')};
   },
   doem(){
     this.rul=false;this.slag=null;for(const b of this.B)b.vx=b.vy=0;const r=this.regn(),s=this.turn,w=r.fejl?1-s:s;this.res=r;let slut=false;
