@@ -1,8 +1,8 @@
 // ---------- styring ----------
 // fanerne i menuen. Et nyt spil tilføjes her og i index.html og sw.js
 const FANER=[
-  ['Fart',[hockey,tron,react,tank,tov,quiz]],
-  ['Kugler',[billard,golf,krokket,kegle,art]],
+  ['Fart',[hockey,tron,react,tank,tov,quiz,rumd,sumo,bordfod]],
+  ['Kugler',[billard,golf,krokket,kegle,art,slot]],
   ['Taktik',[fire,dots,othello,tafl,mm,skib]],
   ['Hygge',[stiger,vend,tegn]],
   ['Sammen',[bold]],
