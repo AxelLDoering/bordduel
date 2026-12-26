@@ -1,14 +1,10 @@
-// Gemmer hele appen på iPad'en. Viser den gemte udgave med det samme og henter en ny i baggrunden.
-const CACHE='bordduel', FILES=['./','manifest.webmanifest','fredoka-500.woff2','fredoka-700.woff2','icon-180.png','icon-512.png'];
+// Gemmer hele appen på iPad'en. En ny VERSION hentes samlet i baggrunden og bruges, næste gang appen åbnes.
+const VERSION='2026-12-26-3', CACHE='bordduel-'+VERSION;
+const FILES=['./','kerne.js','spil-start.js','spil-fart.js','spil-taktik.js','spil-hygge.js','spil-kugler.js','spil-tafl.js','app.js','manifest.webmanifest','fredoka-500.woff2','fredoka-700.woff2','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bordduel')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
   const key=e.request.mode==='navigate'?'./':e.request;
-  e.respondWith(caches.open(CACHE).then(async c=>{
-    const old=await c.match(key);
-    const fresh=fetch(e.request.url,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(key,r.clone());return r});
-    if(old){e.waitUntil(fresh.catch(()=>{}));return old}
-    return fresh;
-  }));
+  e.respondWith(caches.open(CACHE).then(c=>c.match(key)).then(r=>r||fetch(e.request)));
 });

@@ -1,4 +1,10 @@
 # Bordduel
-Fire små spil for to spillere ved samme iPad. Virker uden internet, når siden er åbnet én gang og føjet til hjemmeskærmen.
+Atten små spil for to spillere ved samme iPad. Virker uden internet, når siden er åbnet én gang og føjet til hjemmeskærmen.
 
 Skrifttypen Fredoka bruges under SIL Open Font License.
+
+## Filer
+- `kerne.js`: lyd, figurer, effekter og fælles hjælpere
+- `spil-*.js`: selve spillene
+- `app.js`: menu, styring og stilling
+- `sw.js`: gemmer appen til offline brug. **Ret `VERSION`, hver gang noget ændres**, ellers får iPad'en ikke den nye udgave.
