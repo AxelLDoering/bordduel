@@ -3,7 +3,7 @@
 // ---------- Tegn og gæt ----------
 const ORD='kat,hund,elefant,giraf,slange,fisk,haj,sommerfugl,edderkop,pingvin,krokodille,snegl,ugle,kanin,gris,hest,ko,and,løve,skildpadde,blæksprutte,bi,frø,mus,bil,bus,cykel,tog,flyvemaskine,helikopter,skib,ubåd,raket,traktor,brandbil,luftballon,hus,slot,vindmølle,fyrtårn,telt,bro,trappe,dør,stige,træ,blomst,kaktus,svamp,sol,måne,stjerne,regnbue,lyn,snemand,vulkan,ø,bjerg,æble,banan,ananas,jordbær,gulerod,pizza,is,kage,hotdog,æg,ost,burger,slikkepind,paraply,briller,hat,krone,støvle,sok,bukser,taske,ur,nøgle,saks,hammer,kam,tandbørste,lampe,seng,stol,bog,blyant,telefon,guitar,tromme,klaver,fodbold,drage,spøgelse,robot,pirat,heks,trold,nisse,julemand,juletræ,gave,skattekiste,anker,hjerte'.split(',');
 const TUSCH=['#10231a','#1d6bf0','#f0402e','#ffb800','#1fa552','#9a4bd0','#8a5a2b'];
-const tegn={name:'Tegn og gæt',rule:'Sid ved siden af hinanden. Den ene tegner et hemmeligt ord, den anden gætter højt. Gættet i tide giver 2 point til den, der gætter, og 1 til den, der tegner.',goal:0,pause:[706,52],tile:['#9a4bd0','#5b2286','#fff'],
+const tegn={name:'Tegn og gæt',rule:'Sid ved siden af hinanden. Den ene tegner et hemmeligt ord, den anden gætter højt. Gættet i tide giver 2 point til den, der gætter, og 1 til den, der tegner.',goal:0,tile:['#9a4bd0','#5b2286','#fff'],
   R:6,TID:60,
   init(){this.d=0;this.nr=0;this.used=this.used&&this.used.length<ORD.length-8?this.used:[];this.ny()},
   ny(){let w;do w=ORD[Math.random()*ORD.length|0];while(this.used.includes(w));this.used.push(w);this.w=w;this.ph='ord';this.pt=T;this.see=false;this.seen=false;this.st=[];this.cur=null;this.ci=0;this.id=null;this.bt=null;this.tid=this.TID;this.dirty=true},
@@ -78,7 +78,7 @@ const MOTIV=[
  ()=>{pf('#e08a2b','M-28-34-24-4H-4zM28-34 24-4H4z');disc(0,4,28,'#ff9f45');disc(-10,0,4.5,INK);disc(10,0,4.5,INK);pf('#ff6f8f','M-5 9H5L0 14z');c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(-14,14);c.lineTo(-34,11);c.moveTo(-14,18);c.lineTo(-32,21);c.moveTo(14,14);c.lineTo(34,11);c.moveTo(14,18);c.lineTo(32,21);c.stroke()},
  ()=>{c.fillStyle='#8a5a2b';c.fillRect(-6,14,12,22);pf('#12813c','M0-38 30-4H-30z');pf('#1fa552','M0-20 34 20H-34z');disc(-10,8,4,'#f0402e');disc(9,2,4,SUN);disc(0,-14,4,'#fff')},
  ()=>{pf('#d9923a','M-17 0H17L0 38z');pf('#f0b05a','M-14 0H11L0 30z');disc(-10,-6,15,'#ffb3cf');disc(11,-6,15,'#8a5a2b');disc(0,-20,15,'#fff3c9');disc(0,-36,5,'#f0402e')}];
-const vend={name:'Vendespil',rule:'Vend to kort. Er de ens, får du parret og en tur til. Ellers er det den andens tur. Der er 15 par, og flest par vinder.',goal:0,pause:[713,500],tile:['#17b3a3','#0b6b61','#fff'],
+const vend={name:'Vendespil',rule:'Vend to kort. Er de ens, får du parret og en tur til. Ellers er det den andens tur. Der er 15 par, og flest par vinder.',goal:0,tile:['#17b3a3','#0b6b61','#fff'],
   CX:118,CY:124,X:80,Y:128,
   init(){barInit(this);this.turn=this.first=1-(this.first||0);this.k=shuffle([...MOTIV.keys(),...MOTIV.keys()]);this.fl=new Int8Array(30);this.ft=new Float64Array(30).fill(-9);this.own=new Int8Array(30).fill(-1);this.op=[];this.wait=0;this.t0=T},
   mid(n){return[this.X+(n%5+.5)*this.CX,this.Y+((n/5|0)+.5)*this.CY]},
@@ -130,7 +130,7 @@ const QUIZ=[
 ['Hvilken dansk ø ligger i Østersøen syd for Sverige?','Bornholm','Samsø','Læsø','Fanø'],['Hvad er 9 gange 9?','81','72','89','99'],['Hvad kalder man en person, der studerer stjerner?','Astronom','Arkæolog','Geolog','Biolog'],['Hvilket dyr skifter farve for at gemme sig?','Kamæleon','Hamster','Ræv','Gris'],
 ['Hvad hedder Afrikas længste flod?','Nilen','Congo','Amazonas','Donau'],['Hvor mange gram er der i et kilo?','1.000','100','500','10.000'],['Hvilken sport spiller man i Wimbledon?','Tennis','Golf','Fodbold','Badminton'],['Hvad er hovedstaden i Island?','Reykjavik','Akureyri','Tórshavn','Nuuk'],
 ['Hvad er hovedstaden i Grønland?','Nuuk','Ilulissat','Sisimiut','Reykjavik'],['Hvor mange brikker har hver spiller i skak ved start?','16','12','14','20'],['Hvilken grøntsag får traditionelt folk til at græde, når den skæres?','Løg','Gulerod','Agurk','Kartoffel'],['Hvad er det kemiske tegn for vand?','H₂O','CO₂','O₂','NaCl']];
-const quiz={name:'Quizduel',rule:'Tryk først på det rigtige svar, så får du pointet. Svarer du forkert, må du ikke svare igen på det spørgsmål. Først til 7 vinder.',goal:7,pause:[712,500],tile:['#f0402e','#9c1c10','#fff'],
+const quiz={name:'Quizduel',rule:'Tryk først på det rigtige svar, så får du pointet. Svarer du forkert, må du ikke svare igen på det spørgsmål. Først til 7 vinder.',goal:7,tile:['#f0402e','#9c1c10','#fff'],
   TID:14,
   init(){this.punch=[9,9];this.q=null;this.ny()},
   ny(){if(!this.pool||!this.pool.length)this.pool=shuffle([...QUIZ.keys()]);const q=QUIZ[this.pool.pop()];this.q=q[0];this.r=q[1];this.sv=shuffle(q.slice(1));this.pick=[-1,-1];this.pp=[9,9];this.st='sp';this.tid=this.TID;this.pt=T;this.win=-1;beep(440,.1,'triangle',.18,660)},

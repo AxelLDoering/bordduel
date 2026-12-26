@@ -1,5 +1,5 @@
 // ---------- Air hockey ----------
-const hockey={name:'Air hockey',rule:'Træk din figur med fingeren, og skyd pucken i mål hos den anden. Først til 7 mål vinder.',goal:7,pause:[706,500],
+const hockey={name:'Air hockey',rule:'Træk din figur med fingeren, og skyd pucken i mål hos den anden. Først til 7 mål vinder.',goal:7,
   R:48,P:29,L:18,G:140,
   init(){this.m=[{x:375,y:850,vx:0,vy:0,tx:375,ty:850,id:null},{x:375,y:150,vx:0,vy:0,tx:375,ty:150,id:null}];this.wait=0;this.punch=[9,9];this.hitT=[9,9];this.gT=[9,9];this.serve(Math.random()<.5?0:1);this.first=true},
   serve(s){this.p={x:375,y:s?410:590,vx:0,vy:0};this.trail=[];this.born=0;if(this.first!==undefined)beep(500,.12,'triangle',.15,800)},
@@ -97,7 +97,7 @@ const hockey={name:'Air hockey',rule:'Træk din figur med fingeren, og skyd puck
 
 // ---------- Tron ----------
 const N=60,CELL=12,AX=15,AY=140;
-const tron={name:'Tron-duel',rule:'Stryg fingeren i din ende for at dreje. Kør ikke ind i væggen eller et spor. Først til 5 runder vinder.',goal:5,pause:[56,66],
+const tron={name:'Tron-duel',rule:'Stryg fingeren i din ende for at dreje. Kør ikke ind i væggen eller et spor. Først til 5 runder vinder.',goal:5,
   init(){this.punch=[9,9];this.hint=true;this.round()},
   round(){
     this.g=new Uint8Array(N*N);this.pl=[{x:20,y:52,dx:0,dy:-1},{x:39,y:7,dx:0,dy:1}];
@@ -164,7 +164,7 @@ const tron={name:'Tron-duel',rule:'Stryg fingeren i din ende for at dreje. Kør 
 
 // ---------- Reaktion ----------
 const FAKE=[['#ff8a1f','Vent …'],['#9a4bd0','Ikke nu!'],['#ff6fae','Snyd!'],['#19b5c9','Rolig …']];
-const react={name:'Reaktionsduel',rule:'Tryk i din egen halvdel, når skærmen bliver grøn. Andre farver er snyd! Trykker du for tidligt, får den anden pointet. Først til 5 vinder.',goal:5,pause:[700,500],
+const react={name:'Reaktionsduel',rule:'Tryk i din egen halvdel, når skærmen bliver grøn. Andre farver er snyd! Trykker du for tidligt, får den anden pointet. Først til 5 vinder.',goal:5,
   init(){this.star=[9,9];this.round()},
   round(){
     this.st='wait';this.t=0;this.seq=[];this.chT=0;let t=1.2+Math.random()*1.6;
@@ -214,7 +214,7 @@ const react={name:'Reaktionsduel',rule:'Tryk i din egen halvdel, når skærmen b
 
 // ---------- Prikker og kasser (5 x 7 = 35 kasser, så der altid findes en vinder) ----------
 const BX=5,BY=7,S=100,OX=125,OY=150;let starter=0;
-const dots={name:'Prikker og kasser',rule:'Skift til at tegne en streg mellem to prikker. Lukker du en kasse, er den din, og du får en tur til. Flest kasser vinder.',goal:0,pause:[713,500],
+const dots={name:'Prikker og kasser',rule:'Skift til at tegne en streg mellem to prikker. Lukker du en kasse, er den din, og du får en tur til. Flest kasser vinder.',goal:0,
   init(){
     this.h=new Int8Array((BY+1)*BX).fill(-1);this.v=new Int8Array(BY*(BX+1)).fill(-1);this.box=new Int8Array(BX*BY).fill(-1);
     this.ht=new Float64Array(this.h.length);this.vt=new Float64Array(this.v.length);this.bt=new Float64Array(this.box.length);

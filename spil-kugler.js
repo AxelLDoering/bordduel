@@ -27,7 +27,7 @@ const HULLER=[
  {n:'Bakken',s:[375,820],h:[375,200],hop:[[240,360,270,170,0,520]],vand:[[130,440,48,90],[620,440,48,90]]},
  {n:'Fælden',s:[375,820],h:[375,485],w:[[270,560,210,30],[270,410,30,180],[450,410,30,180]],b:[[375,215,46]]},
  {n:'Trafikken',s:[150,820],h:[600,190],mov:[[290,620,170,36,190,1.2],[290,370,170,36,-190,1.6]],sand:[[375,495,100,42]]}];
-const golf={name:'Minigolf',rule:'Træk bagud, og slip for at slå. I slår på skift med hver jeres kugle på seks baner. Vand koster et ekstra slag. Færrest slag i alt vinder.',goal:0,pause:[713,500],tile:['#7ed348','#3f8a1a','#fff'],
+const golf={name:'Minigolf',rule:'Træk bagud, og slip for at slå. I slår på skift med hver jeres kugle på seks baner. Vand koster et ekstra slag. Færrest slag i alt vinder.',goal:0,tile:['#7ed348','#3f8a1a','#fff'],
   R:14,MAX:8,
   init(){barInit(this);this.first=1-(this.first||0);const v=shuffle([1,2,3,4,5,6,7,8]).slice(0,5).sort((a,b)=>a-b);this.baner=[0,...v];this.nr=0;this.hul()},
   hul(){this.H=HULLER[this.baner[this.nr]];this.turn=(this.first+this.nr)%2;this.k=[0,1].map(s=>({x:this.H.s[0]+(s?26:-26),y:this.H.s[1],vx:0,vy:0,n:0,inde:false,it:9,ox:0,oy:0}));this.rul=false;this.aim=null;this.vent=0;this.t0=T;this.slag=9;fx.pop(this.H.n,this.H.n,this.H.n.length>9?68:90,1.3)},
@@ -143,7 +143,7 @@ function koe(g,b,B,s,slag,hjaelp){
 const LOM=[[96,128],[654,128],[96,872],[654,872],[90,500],[660,500]];
 // hvilket hul kuglen er faldet i: hj er grebet i hjørnerne, mi i midten
 const iHul=(b,hj,mi)=>LOM.find((l,i)=>Math.hypot(b.x-l[0],b.y-l[1])<(i<4?hj:mi));
-const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slut af med den sorte. Træk bagud, og slip for at støde. Ryger den sorte ned for tidligt, taber du!',goal:0,pause:[716,560],tile:['#1fa552','#0b5a30','#fff'],
+const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slut af med den sorte. Træk bagud, og slip for at støde. Ryger den sorte ned for tidligt, taber du!',goal:0,tile:['#1fa552','#0b5a30','#fff'],
   init(){
     barInit(this);this.turn=this.first=1-(this.first||0);const f=this.turn,Y=y=>f?H-y:y,sort=[0,1,0,1,0,1,0,1,0,1,0,1,0,1].map((s,i)=>s);shuffle(sort);this.B=[{s:2,x:375,y:Y(690),vx:0,vy:0}];let n=0;
     for(let r=0;r<5;r++)for(let i=0;i<=r;i++){const m=r===2&&i===1;this.B.push({s:m?3:sort[n++],x:375+(i-r/2)*(BR*2+1),y:Y(330-r*30.5),vx:0,vy:0,ph:n*.7})}
@@ -200,7 +200,7 @@ const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slu
 //  - Man slutter ved selv at vælte en kegle eller på modstanderens skæve. Ellers mangler man 2.
 // Udeladt: trilning om udlægget, og regler om kø, krop og kegler, der flyttes med hånden.
 const KEG=[[0,0],[0,-47],[0,47],[-47,0],[47,0]],PLET=[316,684];
-const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de hvide vælter keglerne. Den hvide skal i bande først! Vælter din egen kugle kegler, får den anden pointene. Fra 60 og ned til 0.',goal:0,pause:[716,560],tile:['#1d8f8a','#0b5450','#fff'],
+const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de hvide vælter keglerne. Den hvide skal i bande først! Vælter din egen kugle kegler, får den anden pointene. Fra 60 og ned til 0.',goal:0,tile:['#1d8f8a','#0b5450','#fff'],
   START:60,
   init(){
     barInit(this);score=[this.START,this.START];this.turn=this.first=1-(this.first||0);

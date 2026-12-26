@@ -92,7 +92,7 @@ const KABALER=[syv(1),syv(3),{
 },taarn('8-talskabalen','otte',[8,7,6,5,4,3,2,1].map(midt),{b:88,h:66,y:165,z:.9,ikon:[30,13,.3]},'Kun spidsen er åben fra start.',JOKERE),
   taarn('2-tårnskabalen','taarne',[midt(9),...[4,3,2,1].map(n=>[...midt(n).map(x=>x-2),...midt(n).map(x=>x+2)])],{b:80,h:92,y:180,z:.81,ikon:[29,21,.29]},'De to spidser er åbne fra start.')];
 
-const kb={name:'Kabaler',solo:true,rule:'',goal:0,pause:[700,40],tile:['#e8447a','#8f1c44','#fff'],
+const kb={name:'Kabaler',solo:true,rule:'',goal:0,tile:['#e8447a','#8f1c44','#fff'],
   KN:{menu:{x:92,y:42,w:148,h:54,t:'Menu'},ny:{x:396,y:42,w:148,h:54,t:'Ny'},fort:{x:560,y:42,w:160,h:54,t:'Fortryd'},regel:{x:694,y:42,w:76,h:54,t:'?'},jok:{x:112,y:905,w:180,h:58,t:''}},
   SL:[{x:235,y:640,w:240,h:74,t:'Spil igen'},{x:515,y:640,w:240,h:74,t:'Vælg kabale'}],
   init(){this.r=null;this.d=null;this.ned=null;this.vis=false;this.t0=T;this.valgt=-1},

@@ -1,7 +1,7 @@
 // Taktiske spil: fire på stribe, Othello, sænke slagskibe og artilleri
 
 // ---------- Fire på stribe ----------
-const fire={name:'Fire på stribe',rule:'Skift til at slippe en brik ned i en af de syv rækker. Den første med fire på stribe vandret, lodret eller skråt vinder.',goal:0,pause:[700,838],tile:['#ffd21f','#c98700',INK],
+const fire={name:'Fire på stribe',rule:'Skift til at slippe en brik ned i en af de syv rækker. Den første med fire på stribe vandret, lodret eller skråt vinder.',goal:0,tile:['#ffd21f','#c98700',INK],
   C:88,X:67,Y:236,
   init(){barInit(this);this.b=new Int8Array(42).fill(-1);this.t=new Float64Array(42);this.turn=this.first=1-(this.first||0);this.id=null;this.col=-1;this.line=null;this.hx=375;this.lock=0},
   colAt(x){return clamp(Math.floor((x-this.X)/this.C),0,6)},
@@ -41,7 +41,7 @@ const fire={name:'Fire på stribe',rule:'Skift til at slippe en brik ned i en af
 
 // ---------- Othello ----------
 const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-const othello={name:'Othello',rule:'Læg en brik, så du fanger den andens brikker mellem to af dine egne. Så skifter de farve! Prikkerne viser, hvor du kan lægge. Flest brikker vinder.',goal:0,pause:[375,155],tile:['#1fa552','#0b5a30','#fff'],
+const othello={name:'Othello',rule:'Læg en brik, så du fanger den andens brikker mellem to af dine egne. Så skifter de farve! Prikkerne viser, hvor du kan lægge. Flest brikker vinder.',goal:0,tile:['#1fa552','#0b5a30','#fff'],
   C:76,X:71,Y:196,
   init(){barInit(this);this.b=new Int8Array(64).fill(-1);this.t=new Float64Array(64).fill(-9);this.old=new Int8Array(64).fill(-1);this.b[27]=this.b[36]=1;this.b[28]=this.b[35]=0;this.turn=this.first=1-(this.first||0);this.id=null;this.sel=-1;this.lock=0;this.tal();this.mv=this.moves(this.turn)},
   tal(){score[0]=this.b.filter(q=>q===0).length;score[1]=this.b.filter(q=>q===1).length},
@@ -80,7 +80,7 @@ const othello={name:'Othello',rule:'Læg en brik, så du fanger den andens brikk
 };
 
 // ---------- Sænke slagskibe ----------
-const skib={name:'Sænke slagskibe',rule:'Gem jeres skibe, og skyd på skift. Rammer du, må du skyde igen. I sender iPad\'en frem og tilbage, så ingen kan kigge. Den, der sænker alle fire skibe, vinder.',goal:0,pause:[706,52],tile:['#23a6d9','#0f5f86','#fff'],
+const skib={name:'Sænke slagskibe',rule:'Gem jeres skibe, og skyd på skift. Rammer du, må du skyde igen. I sender iPad\'en frem og tilbage, så ingen kan kigge. Den, der sænker alle fire skibe, vinder.',goal:0,tile:['#23a6d9','#0f5f86','#fff'],
   L:[4,3,3,2],
   init(){this.bo=[0,1].map(()=>({ships:[],shot:new Int8Array(64),t:new Float64Array(64)}));for(const s of [0,1])this.mix(s);this.who=0;this.ph='pas';this.nx='sted';this.pt=T;this.bt=null;this.drag=null;this.sel=-1;this.id=null;this.wait=0;this.msg=''},
   cells(k){return Array.from({length:k.n},(_,i)=>(k.y+(k.v?i:0))*8+k.x+(k.v?0:i))},
@@ -156,7 +156,7 @@ const skib={name:'Sænke slagskibe',rule:'Gem jeres skibe, og skyd på skift. Ra
 
 // ---------- Artilleri ----------
 // Begge står på hver sin jord. Kuglen falder mod den jord, den er nærmest, og planeterne trækker i den.
-const art={name:'Artilleri',rule:'Træk bagud, og slip for at skyde, ligesom med en slangebøsse. Planeterne bøjer skuddet, og jorden får huller. Først til 3 træffere vinder.',goal:3,pause:[712,500],tile:['#3c2f7d','#1f1750','#fff'],
+const art={name:'Artilleri',rule:'Træk bagud, og slip for at skyde, ligesom med en slangebøsse. Planeterne bøjer skuddet, og jorden får huller. Først til 3 træffere vinder.',goal:3,tile:['#3c2f7d','#1f1750','#fff'],
   init(){this.punch=[9,9];this.first=1-(this.first||0);this.turn=this.first;this.x=[rnd(170,580),rnd(170,580)];
     this.h=[0,1].map(()=>{const a=rnd(0,6),b=rnd(0,6);return Float32Array.from({length:151},(_,i)=>118+34*Math.sin(i*.055+a)+20*Math.sin(i*.13+b))});this.y=[0,1].map(s=>this.gr(s,this.x[s]));this.sky();this.shot=null;this.wait=0;this.aim=null;this.ghost=[[],[]];this.hurt=[9,9];this.fired=9},
   sky(){this.pl=[{x:rnd(230,330),y:rnd(415,470),r:rnd(38,54),k:0},{x:rnd(420,520),y:rnd(530,585),r:rnd(34,50),k:1}].map(p=>({...p,t:T}))},

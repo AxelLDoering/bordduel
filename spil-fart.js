@@ -1,7 +1,7 @@
 // Hurtige spil: tovtrækning, kampvognsduel og hold bolden oppe
 
 // ---------- Tovtrækning ----------
-const tov={name:'Tovtrækning',rule:'Tryk så hurtigt, du kan, i din egen halvdel, og træk den anden ned i mudderet. Når tovet er af guld, tæller hvert tryk dobbelt! Først til 3 vinder.',goal:3,pause:[706,500],tile:['#a5d83a','#5c8a12','#fff'],
+const tov={name:'Tovtrækning',rule:'Tryk så hurtigt, du kan, i din egen halvdel, og træk den anden ned i mudderet. Når tovet er af guld, tæller hvert tryk dobbelt! Først til 3 vinder.',goal:3,tile:['#a5d83a','#5c8a12','#fff'],
   init(){this.punch=[9,9];this.round()},
   round(){this.o=0;this.v=0;this.cd=2.1;this.end=0;this.time=0;this.tap=[9,9];this.gold=0;this.next=rnd(2.5,4.5);this.win=-1},
   down(p){
@@ -54,7 +54,7 @@ const BANER=[
  ['............','...#........','...#..###...','..........#.','.##.....#...','......##....'],
  ['............','.....#......','.##..#..##..','............','...#....#...','...##..##...'],
  ['............','..#...#.....','..#...#..#..','..##......#.','............','#...####...#']];
-const tank={name:'Kampvognsduel',rule:'Træk fingeren i venstre side for at køre, og tryk på knappen til højre for at skyde. Kuglerne preller af på væggene og kan også ramme dig selv! Først til 5.',goal:5,pause:[262,66],tile:['#e8b04a','#96651a','#fff'],
+const tank={name:'Kampvognsduel',rule:'Træk fingeren i venstre side for at køre, og tryk på knappen til højre for at skyde. Kuglerne preller af på væggene og kan også ramme dig selv! Først til 5.',goal:5,tile:['#e8b04a','#96651a','#fff'],
   init(){this.punch=[9,9];this.fp=[9,9];this.last=-1;this.nr=0;this.round()},
   round(){
     let k;do k=Math.random()*BANER.length|0;while(k===this.last);this.last=k;this.nr++;const top=BANER[k],all=top.concat(top.slice().reverse().map(r=>[...r].reverse().join('')));
@@ -130,7 +130,7 @@ const tank={name:'Kampvognsduel',rule:'Træk fingeren i venstre side for at kør
 };
 
 // ---------- Hold bolden oppe (sammen) ----------
-const bold={name:'Hold bolden oppe',rule:'I er på samme hold! Træk jeres figurer fra side til side, og send bolden frem og tilbage. Stjerner giver 3 ekstra point. I har tre liv.',goal:0,coop:true,pause:[712,500],tile:['#ff7fb5','#b03a72','#fff'],
+const bold={name:'Hold bolden oppe',rule:'I er på samme hold! Træk jeres figurer fra side til side, og send bolden frem og tilbage. Stjerner giver 3 ekstra point. I har tre liv.',goal:0,coop:true,tile:['#ff7fb5','#b03a72','#fff'],
   init(){this.px=[375,375];this.tx=[375,375];this.vx=[0,0];this.ids=[null,null];this.hitT=[9,9];this.life=3;this.balls=[];this.star=null;this.sT=3;this.cd=2.1;this.lost=9;this.n=0;this.punch=9;this.dir=0},
   add(){const a=rnd(-.45,.45),d=this.dir=1-this.dir;this.balls.push({x:375,y:500,vx:Math.sin(a)*400,vy:Math.cos(a)*400*(d?1:-1),v:Math.min(760,410+this.n*7),tr:[]})},
   down(p){const s=sideOf(p.y);if(this.ids[s]===null){this.ids[s]=p.id;this.tx[s]=p.x}},

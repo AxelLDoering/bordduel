@@ -64,7 +64,7 @@ function mjBillede(f,daemp){
   c.save();c.translate(MB/2,MH/2);c.scale(.96,1.04);mjMotiv(f);c.restore();if(daemp){c.fillStyle='rgba(20,60,45,.36)';rr(0,0,MB,MH,13);c.fill()}
   c=old;return mjBil.b[key]=o;
 }
-const mj={name:'Mahjong',solo:true,rule:'',goal:0,pause:[700,40],tile:['#12a08f','#07594f','#fff'],
+const mj={name:'Mahjong',solo:true,rule:'',goal:0,tile:['#12a08f','#07594f','#fff'],
   KN:{menu:{x:92,y:42,w:148,h:54,t:'Menu'},ny:{x:396,y:42,w:148,h:54,t:'Ny'},fort:{x:560,y:42,w:160,h:54,t:'Fortryd'},regel:{x:694,y:42,w:76,h:54,t:'?'},tip:{x:112,y:955,w:180,h:58,t:'Vis et par'},bland:{x:638,y:955,w:180,h:58,t:'Bland'}},
   SL:[{x:235,y:640,w:240,h:74,t:'Spil igen'},{x:515,y:640,w:240,h:74,t:'Vælg bane'}],FAST:[{x:235,y:640,w:240,h:74,t:'Bland'},{x:515,y:640,w:240,h:74,t:'Fortryd'}],
   REGEL:'Find to ens brikker, og tryk på dem, så forsvinder de. En brik er fri, når der ikke ligger noget oven på den, og den kan skubbes ud til venstre eller højre. Fjern alle brikkerne! På de lette og mellemste baner er spærrede brikker mørke. Du får tre stjerner, hvis du klarer banen uden hjælp.',

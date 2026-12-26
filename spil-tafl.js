@@ -2,7 +2,7 @@
 // 9 x 9 felter med glassten: 16 sorte angribere mod 8 hvide vogtere og en rød konge. Alle går som tårne i skak.
 // Kongen vinder ved at nå kanten. Angriberne vinder ved at fange kongen.
 const TN=9,TM=40,D4=[[1,0],[-1,0],[0,1],[0,-1]];
-const tafl={name:'Hnefatafl',rule:'Vikingeskak! Hvid skal få den røde konge ud til kanten, og sort skal fange ham. Stenene går lige ud som tårne. Klem en sten inde mellem to for at tage den. I bytter roller ved revanche.',goal:0,pause:[700,143],tile:['#a8672c','#5c3511','#fff'],
+const tafl={name:'Hnefatafl',rule:'Vikingeskak! Hvid skal få den røde konge ud til kanten, og sort skal fange ham. Stenene går lige ud som tårne. Klem en sten inde mellem to for at tage den. I bytter roller ved revanche.',goal:0,tile:['#a8672c','#5c3511','#fff'],
   C:66,X:78,Y:203,
   init(){
     barInit(this);this.konge=this.konge===undefined?0:1-this.konge;const a=1-this.konge;// a: angriberne, som begynder

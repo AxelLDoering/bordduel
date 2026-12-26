@@ -6,7 +6,7 @@ const marmor=(x,y,r,i,z=1)=>{
 };
 // sorte: rigtig farve på rigtig plads. hvide: rigtig farve på forkert plads
 function pinde(kode,gaet){let s=0,h=0;const k=[],q=[];kode.forEach((v,i)=>{if(v===gaet[i])s++;else{k.push(v);q.push(gaet[i])}});for(const v of q){const i=k.indexOf(v);if(i>=0){h++;k.splice(i,1)}}return[s,h]}
-const mm={name:'Mastermind',rule:'Lav en hemmelig kode til den anden. Knæk så den kode, du selv får! Sort prik: rigtig farve på rigtig plads. Hvid prik: rigtig farve, men forkert plads.',goal:0,pause:[375,500],tile:['#8b4fd6','#4c2183','#fff'],
+const mm={name:'Mastermind',rule:'Lav en hemmelig kode til den anden. Knæk så den kode, du selv får! Sort prik: rigtig farve på rigtig plads. Hvid prik: rigtig farve, men forkert plads.',goal:0,tile:['#8b4fd6','#4c2183','#fff'],
   MAX:8,
   init(){this.ph='kode';this.who=0;this.kode=[null,null];this.inp=[this.tom(),this.tom()];this.g=[[],[]];this.pt=[0,0];this.done=false;this.ned=[null,null];this.ryst=[9,9];this.t0=T;this.slut=0},
   tom(){return{v:[-1,-1,-1,-1],t:[-9,-9,-9,-9]}},

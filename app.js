@@ -1,13 +1,15 @@
 // ---------- styring ----------
-const GAMES=[hockey,tron,react,billard,golf,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,mj,kb];
+const GAMES=[hockey,tron,react,billard,golf,krokket,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,mj,kb];
 let G=null,state='menu',score=[0,0],ready=[false,false],winner=-1,overIn=0,last=0,K=1,box={s:1,ox:0,oy:0,rot:false},quality=2;
 function point(s){score[s]++;if(G.goal&&score[s]>=G.goal)finish(s)}
 // 0 og 1: spilleren vandt, 2: uafgjort, 3: fælles spil slut
 function finish(s){if(winner>=0)return;winner=s;overIn=1.7}
 function layout(){
-  const w=innerWidth,h=innerHeight,rot=w>h&&!(G&&G.solo),s=rot?Math.min(w/H,h/W):Math.min(w/W,h/H);
+  // en smal stribe ved siden af spillet er sat af til pauseknappen, så den altid ligger samme sted
+  const solo=G&&G.solo,rot=innerWidth>innerHeight&&!solo,w=innerWidth-(rot||solo?0:46),h=innerHeight-(rot?46:0),s=rot?Math.min(w/H,h/W):Math.min(w/W,h/H);
   box=rot?{s,rot,ox:(w-H*s)/2,oy:(h-W*s)/2}:{s,rot,ox:(w-W*s)/2,oy:(h-H*s)/2};
   $('stage').style.transform=rot?`translate(${box.ox+H*s}px,${box.oy}px) rotate(90deg) scale(${s})`:`translate(${box.ox}px,${box.oy}px) scale(${s})`;
+  $('pause').style.left=(rot?w/2:box.ox+W*s+(innerWidth-box.ox-W*s)/2)+'px';$('pause').style.top=(rot?box.oy+W*s+(innerHeight-box.oy-W*s)/2:h/2)+'px';$('pause').className=rot?'':'lod';
   const d=Math.min(quality,devicePixelRatio||1)*s;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
 }
 function pos(e){const {s,ox,oy,rot}=box;return rot?{id:e.pointerId,x:(e.clientY-oy)/s,y:(ox+H*s-e.clientX)/s}:{id:e.pointerId,x:(e.clientX-ox)/s,y:(e.clientY-oy)/s}}
@@ -24,8 +26,9 @@ function wipe(x,y,fn){
     setTimeout(()=>{busy=false;el.forEach(e=>e.getAnimations().forEach(a=>a.cancel()))},560)},560);
 }
 function start(g,x=innerWidth/2,y=innerHeight/2){wipe(x,y,()=>{G=g;$('menu').hidden=$('sky').hidden=true;$('play').hidden=false;layout();newGame();state=g.solo?'play':'ready';K=g.solo?0:1;ready=[false,false];sheet()})}
-function newGame(){score=[0,0];winner=-1;overIn=0;fx.clear();G.init();$('pause').style.left=G.pause[0]-27+'px';$('pause').style.top=G.pause[1]-27+'px'}
-function toMenu(){state='menu';G=null;bgc={};$('play').hidden=true;$('menu').hidden=$('sky').hidden=false;showMenu()}
+function newGame(){score=[0,0];winner=-1;overIn=0;fx.clear();G.init()}
+let nyUdgave=false;
+function toMenu(){if(nyUdgave){location.reload();return}state='menu';G=null;bgc={};$('play').hidden=true;$('menu').hidden=$('sky').hidden=false;showMenu()}
 function sheet(){
   const el=$('sheet');$('pause').hidden=state!=='play'||G.solo;
   if(state==='play'){el.innerHTML='';return}
@@ -33,7 +36,7 @@ function sheet(){
   el.innerHTML=[1,0].map(s=>{
     let h,p,r;
     if(state==='ready'){h=G.name;p=G.rule;r=b('ready'+s,'Klar!')+b('menu','Menu','alt')}
-    if(state==='pause'){h='Pause';p=G.coop?`I har ${score[0]} point`:`Du har ${score[s]}, og ${NAME[1-s].toLowerCase()} har ${score[1-s]}`;r=b('resume','Fortsæt')+b('menu','Menu','alt')}
+    if(state==='pause'){h='Pause';p=G.coop?`I har ${score[0]} point`:`Du har ${score[s]}, og ${NAME[1-s].toLowerCase()} har ${score[1-s]}`;r=b('resume','Fortsæt')+b('menu','Ud til menuen','alt')}
     if(state==='over'){h=winner===s?'Du vandt!':'Øv, du tabte';p=`${score[s]} – ${score[1-s]} i spillet. Samlet stilling: ${save.t[s]} – ${save.t[1-s]}`;r=b('again',winner<2?'Revanche':'Igen')+b('menu','Menu','alt');
       if(winner===2){h='Uafgjort!';p=`${score[s]} – ${score[1-s]}. I er lige gode!`}
       if(winner===3){h=newRec?'Ny rekord!':'Godt klaret!';p=`I fik ${score[0]} point sammen. Rekorden er ${save.rec}.`}}
@@ -119,7 +122,7 @@ $('rays').innerHTML='<path fill="#ffe25c" d="'+Array.from({length:12},(_,i)=>{co
 $('logo').innerHTML=[...'Bordduel'].map((l,i)=>`<i style="animation-delay:${i*.06}s,${1.5+i*.09}s">${l}</i>`).join('');
 const GRN=['#2fbd5f','#0c6a38','#fff'],MRK=['#0f6a3b','#07321e','#fff'],ORA=['#ff9a1f','#b85e00','#fff'],HVI=['#fffdf2','#c9d9b8',INK];
 hockey.tile=GRN;tron.tile=MRK;react.tile=ORA;dots.tile=HVI;
-$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" class="${[hockey,mj,kb].includes(g)?'bred':''}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
+$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" class="${[mj,kb].includes(g)?'bred':''}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
 // små levende scener, tegnet om midten i en ramme på cirka 300 x 220
 const SCENE=[
   ()=>{ // hockey
@@ -169,4 +172,11 @@ $('reset').addEventListener('click',()=>{const b=$('reset');if(arm){clearTimeout
 showMenu();
 if(document.fonts&&document.fonts.load)document.fonts.load('700 40px Fredoka').catch(()=>{});
 requestAnimationFrame(frame);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Appen vågner tit op uden at blive genindlæst, når den ligger på hjemmeskærmen. Derfor spørges der efter en ny udgave,
+// hver gang den vises, og menuen genindlæses, når den er hentet. Et spil i gang bliver aldrig afbrudt.
+if('serviceWorker' in navigator){
+  const sw=navigator.serviceWorker;let sidst=Date.now(),havde=!!sw.controller;
+  sw.register('sw.js').then(r=>{const spoerg=()=>{if(document.hidden||Date.now()-sidst<20000)return;sidst=Date.now();r.update().catch(()=>{})};document.addEventListener('visibilitychange',spoerg);setInterval(spoerg,600000)}).catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(!havde){havde=true;return}if(state==='menu'&&!busy)location.reload();else nyUdgave=true});
+}
+if(self.caches)caches.keys().then(k=>{const n=k.filter(q=>q.startsWith('bordduel-')).sort().pop();if(n)$('udg').textContent='Udgave '+n.split('-').pop()}).catch(()=>{});
