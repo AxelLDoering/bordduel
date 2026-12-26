@@ -6,7 +6,8 @@ const FANER=[
   ['Taktik',[fire,dots,othello,tafl,mm,skib,tkrig,myre,robot,skak,dam,backg,oe,handel,kamp]],
   ['Hygge',[stiger,vend,tegn,bygger,byer,ordd]],
   ['Sammen',[bold,flugt,koek,station,dyb,slim]],
-  ['Alene',[mj,kb]]
+  ['Alene',[mj,kb]],
+  ['Drukspil',[meyer,kongen,ananas,aldrig,pegpaa,sandhed,hjulet,heste,roedsort,finger,sidst,krusglid]]
 ];
 const GAMES=FANER.flatMap(f=>f[1]);
 let G=null,state='menu',score=[0,0],ready=[false,false],winner=-1,overIn=0,last=0,K=1,box={s:1,ox:0,oy:0,rot:false},quality=2;
