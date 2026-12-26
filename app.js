@@ -5,7 +5,7 @@ const FANER=[
   ['Kugler',[billard,golf,krokket,kegle,art,slot]],
   ['Taktik',[fire,dots,othello,tafl,mm,skib,tkrig,myre,robot,skak,dam,backg,oe,handel,kamp]],
   ['Hygge',[stiger,vend,tegn,bygger,byer,ordd]],
-  ['Sammen',[bold,flugt,koek,station,dyb]],
+  ['Sammen',[bold,flugt,koek,station,dyb,slim]],
   ['Alene',[mj,kb]]
 ];
 const GAMES=FANER.flatMap(f=>f[1]);

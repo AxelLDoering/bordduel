@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Slimalarm: Håndbogen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3f2a78">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;src:url(fredoka-500.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fredoka-700.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#2b1147;--lime:#b6f04a;--sun:#ffd21f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#3f2a78;color:var(--ink);font:500 18px/1.4 Fredoka,ui-rounded,"Arial Rounded MT Bold",sans-serif}
+#cv{display:none}
+header{position:sticky;top:0;z-index:2;background:#2c1a5e;color:#fff;padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+header button{flex:none}
+header label{margin-left:auto;font-weight:700;display:flex;align-items:center;gap:8px}
+input{font:700 28px/1 Fredoka,sans-serif;width:68px;height:48px;text-align:center;border:0;border-radius:14px;background:var(--lime);color:var(--ink);padding:0}
+button{font:700 18px/1.15 Fredoka,ui-rounded,sans-serif;border:0;color:inherit;cursor:pointer;touch-action:manipulation}
+#hjem{background:#fff;color:var(--ink);border-radius:22px;min-height:44px;padding:0 18px}
+main{max-width:720px;margin:auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:34px;line-height:1.1;margin:6px 0 8px;color:var(--lime)}h2{margin:0 0 8px;font-size:28px;line-height:1.1}
+.intro{color:#fff;margin:0 0 16px}
+#dele{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){#dele{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#dele button{background:#fffdf2;border-radius:22px;padding:12px 8px 14px;box-shadow:0 6px 0 #20124a;display:grid;justify-items:center;gap:6px}
+#dele button:active{transform:translateY(5px);box-shadow:0 1px 0 #20124a}
+.side{background:#fffdf2;border-radius:26px;padding:20px 16px;box-shadow:0 7px 0 #20124a;animation:ind .25s ease-out}
+@keyframes ind{from{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.side{animation:none}}
+.side p{margin:0 0 14px}
+ol,ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+li{background:#efe9ff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px}
+li b.nr{flex:none;width:34px;height:34px;border-radius:50%;background:#6b3fd0;color:#fff;display:grid;place-items:center}
+li strong{flex:none;max-width:62%;margin-left:auto;text-align:right;font-weight:700}
+li canvas,td canvas,th canvas,.kort canvas{flex:none;display:block;margin:auto}
+li canvas{margin:0}
+table{border-collapse:separate;border-spacing:5px;width:100%;table-layout:fixed}
+th{font-weight:700;padding:4px 0;font-size:15px;line-height:1.2}td{background:#efe9ff;border-radius:12px;text-align:center;font-weight:700;font-size:26px;height:54px;padding:0}
+th.f{color:#fff;border-radius:12px;font-size:17px}
+.kort{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kort div{background:#efe9ff;border-radius:16px;padding:10px;text-align:center;font-weight:700}
+.tip{background:var(--lime);border-radius:16px;padding:12px 14px;margin:16px 0 0!important}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<header><button id="hjem" hidden>Alle dele</button><b id="titel">Slimalarm</b><label>Nr. <input id="nr" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="Håndbogens nummer"></label></header>
+<main id="main"></main>
+<script src="kerne.js"></script>
+<script src="slim-faelles.js"></script>
+<script src="haandbog.js"></script>
+</body>
+</html>
