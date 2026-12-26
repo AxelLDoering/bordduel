@@ -8,3 +8,5 @@ Skrifttypen Fredoka bruges under SIL Open Font License.
 - `spil-*.js`: selve spillene
 - `app.js`: menu, styring og stilling
 - `sw.js`: gemmer appen til offline brug. **Ret `VERSION`, hver gang noget ændres**, ellers får iPad'en ikke den nye udgave.
+
+Ordlisten i Ordduel (`spil-ord-data.js`) bygger på Stavekontrolden og er under Mozilla Public License 1.1. Se `spil-ord-licens.md`.
