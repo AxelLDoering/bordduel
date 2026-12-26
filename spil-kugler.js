@@ -194,13 +194,14 @@ const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slu
 //  - Den farvede kugle er stødkugle for begge. Ét stød pr. tur.
 //  - Kegle 2, kongen alene 6, alle fem i ét gennemløb 16, kugle i hul 2.
 //  - Rødt (stødkuglen rammer begge hvide) 4, blegt (de hvide rammer hinanden) 4, men ikke begge dele.
-//  - Den pointgivende kugle skal have været i bande eller være ramt af en, der har. Ellers er det direkte: 6 skæve.
+//  - En hvid, der vælter kegler, skal have været i bande eller være ramt af en, der har. Ellers er det direkte: 6 skæve.
+//    Rødt, blegt og hvid i hul er altid gode uden bande (husregel).
 //  - Vælter stødkuglen kegler, eller går den i hul, er alle point skæve og går til modstanderen.
-//  - Rammer ingen kugle bande eller hul, er det touche: 6 skæve og stødkuglen i hånden.
+//  - Rammer ingen kugle bande eller hul, og er der hverken rødt eller blegt, er det touche: 6 skæve og stødkuglen i hånden.
 //  - Man slutter ved selv at vælte en kegle eller på modstanderens skæve. Ellers mangler man 2.
 // Udeladt: trilning om udlægget, og regler om kø, krop og kegler, der flyttes med hånden.
 const KEG=[[0,0],[0,-47],[0,47],[-47,0],[47,0]],PLET=[316,684];
-const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de hvide vælter keglerne. Den hvide skal i bande først! Vælter din egen kugle kegler, får den anden pointene. Fra 60 og ned til 0.',goal:0,tile:['#1d8f8a','#0b5450','#fff'],
+const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de hvide vælter keglerne. Den hvide skal i bande før keglerne! Rammer de to hvide hinanden, får du 4. Vælter din egen kugle kegler, får den anden pointene. Fra 60 og ned til 0.',goal:0,tile:['#1d8f8a','#0b5450','#fff'],
   START:60,
   init(){
     barInit(this);score=[this.START,this.START];this.turn=this.first=1-(this.first||0);
@@ -229,10 +230,10 @@ const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de h
   },
   ram(a,b){
     const q=this.st,ok=a.ok||b.ok;a.ok=b.ok=ok;a.pas++;b.pas++;const i=this.B.indexOf(a),j=this.B.indexOf(b);
-    if(i===0||j===0){const w=i||j;if(!q.hvide.includes(w)){q.hvide.push(w);if(q.hvide.length===2){q.roedt=true;if(!ok)q.dir=true;fx.ring(this.B[w].x,this.B[w].y,COL[this.turn],80,12)}}}
-    else if(!q.blegt){q.blegt=true;if(!ok)q.dir=true;fx.ring(a.x,a.y,'#fff',80,12)}
+    if(i===0||j===0){const w=i||j;if(!q.hvide.includes(w)){q.hvide.push(w);if(q.hvide.length===2){q.roedt=true;fx.ring(this.B[w].x,this.B[w].y,COL[this.turn],80,12)}}}
+    else if(!q.blegt){q.blegt=true;fx.ring(a.x,a.y,'#fff',80,12)}
   },
-  hul(b,l){const j=this.B.indexOf(b),q=this.st;b.ned=true;b.nt=T;b.lx=l[0];b.ly=l[1];b.vx=b.vy=0;q.hul.push(j);q.bande=true;if(j===0)q.skaev=true;else if(!b.ok)q.dir=true;beep(200,.25,'triangle',.28,80);fx.ring(l[0],l[1],'#fff',70,12)},
+  hul(b,l){const j=this.B.indexOf(b),q=this.st;b.ned=true;b.nt=T;b.lx=l[0];b.ly=l[1];b.vx=b.vy=0;q.hul.push(j);q.bande=true;if(j===0)q.skaev=true;beep(200,.25,'triangle',.28,80);fx.ring(l[0],l[1],'#fff',70,12)},
   update(dt){
     if(this.vent>0){this.vent-=dt;if(this.vent<=0)this.naeste();return}
     if(!this.rul)return;const q=this.slag,me=this.B[0];q.t+=dt;if(q.t>=.16&&!q.ok){q.ok=true;me.vx=q.v[0];me.vy=q.v[1];beep(420,.06,'triangle',.3,260);fx.burst(me.x,me.y,5,['#fff','#4fa0ff'],180,6)}if(!q.ok)return;
@@ -243,7 +244,7 @@ const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de h
   // tæl stødet sammen
   regn(){
     const q=this.st,n=q.kg.length,alle=n===5&&q.kg.every(k=>k[1]===q.kg[0][1]&&k[2]===q.kg[0][2]),konge=n===1&&q.kg[0][0]===0&&!this.K.some(k=>k.ude);
-    const pk=alle?16:konge?6:2*n,ph=2*q.hul.length,pr=q.roedt||q.blegt?4:0,touche=!q.bande,dir=q.dir||!q.hvide.length,fejl=touche||dir||q.skaev,pt=pk+ph+pr+(touche||dir?6:0),L=[];
+    const pk=alle?16:konge?6:2*n,ph=2*q.hul.length,pr=q.roedt||q.blegt?4:0,touche=!q.bande&&!pr,dir=q.dir||!q.hvide.length,fejl=touche||dir||q.skaev,pt=pk+ph+pr+(touche||dir?6:0),L=[];
     if(q.roedt)L.push('Rødt');else if(q.blegt)L.push('Blegt');if(alle)L.push('Alle fem');else if(konge)L.push('Kongen');else if(n)L.push(n+(n>1?' kegler':' kegle'));if(ph)L.push('hul');
     return{pt,fejl,touche,dir,n,navn:fejl?(touche?'Touche':dir?'Direkte':'Skæve'):L.join(' + ')};
   },

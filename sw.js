@@ -1,5 +1,5 @@
 // Gemmer hele appen på iPad'en. En ny VERSION hentes samlet i baggrunden og bruges, næste gang appen åbnes.
-const VERSION='2026-12-26-11', CACHE='bordduel-'+VERSION;
+const VERSION='2026-12-26-12', CACHE='bordduel-'+VERSION;
 const FILES=['./','kerne.js','spil-start.js','spil-fart.js','spil-taktik.js','spil-hygge.js','spil-kugler.js','spil-krokket.js','spil-tafl.js','spil-master.js','spil-kort.js','spil-mahjong.js','app.js','manifest.webmanifest','fredoka-500.woff2','fredoka-700.woff2','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bordduel')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
