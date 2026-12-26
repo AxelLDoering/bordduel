@@ -3,7 +3,7 @@
 const FANER=[
   ['Fart',[hockey,tron,react,tank,tov,quiz,rumd,sumo,bordfod,racer]],
   ['Kugler',[billard,golf,krokket,kegle,art,slot]],
-  ['Taktik',[fire,dots,othello,tafl,mm,skib,tkrig,myre,robot]],
+  ['Taktik',[fire,dots,othello,tafl,mm,skib,tkrig,myre,robot,skak,dam,backg]],
   ['Hygge',[stiger,vend,tegn]],
   ['Sammen',[bold]],
   ['Alene',[mj,kb]]
@@ -45,10 +45,12 @@ function sheet(){
   el.innerHTML=[1,0].map(s=>{
     let h,p,r;
     if(state==='ready'){h=G.name;p=G.rule;r=b('ready'+s,'Klar!')+b('menu','Menu','alt')}
-    if(state==='pause'){h='Pause';p=G.coop?`I har ${score[0]} point`:`Du har ${score[s]}, og ${NAME[1-s].toLowerCase()} har ${score[1-s]}`;r=b('resume','Fortsæt')+b('menu','Ud til menuen','alt')}
+    if(state==='pause'){h='Pause';p=G.coop?`I har ${score[0]} point`:`Du har ${score[s]}, og ${G.cpu===1-s?'computeren':NAME[1-s].toLowerCase()} har ${score[1-s]}`;if(G.cpu===s)p='Computeren venter på dig';r=b('resume','Fortsæt')+b('menu','Ud til menuen','alt')}
     if(state==='over'){h=winner===s?'Du vandt!':'Øv, du tabte';p=`${score[s]} – ${score[1-s]} i spillet. Samlet stilling: ${save.t[s]} – ${save.t[1-s]}`;r=b('again',winner<2?'Revanche':'Igen')+b('menu','Menu','alt');
       if(winner===2){h='Uafgjort!';p=`${score[s]} – ${score[1-s]}. I er lige gode!`}
-      if(winner===3){h=newRec?'Ny rekord!':'Godt klaret!';p=`I fik ${score[0]} point sammen. Rekorden er ${save.rec}.`}}
+      if(winner===3){h=newRec?'Ny rekord!':'Godt klaret!';p=`I fik ${score[0]} point sammen. Rekorden er ${save.rec}.`}
+      // mod computeren tæller sejren ikke med i den samlede stilling
+      if(G.cpu>=0&&winner<2){p=`${score[s]} – ${score[1-s]} mod computeren. Det tæller ikke med i jeres samlede stilling.`;if(s===G.cpu)h=winner===s?'Computeren vandt':'Computeren tabte'}}
     return `<div class="half p${s}"><h2>${h}</h2><p>${p}</p><div class="row">${r}</div></div>`;
   }).join('');
 }
@@ -116,7 +118,7 @@ function frame(now){
     if(fx.stop>0)fx.stop-=dt;
     else if(winner<0)G.update(dt);
     if(G.tick)G.tick(dt);
-    if(winner>=0){overIn-=dt;if(overIn<=0){if(winner<2)save.t[winner]++;newRec=winner===3&&score[0]>save.rec;if(newRec)save.rec=score[0];store();drop();state='over';shown=now;K=0;tune([523,659,784,1047,784,1047],.11);sheet()}}
+    if(winner>=0){overIn-=dt;if(overIn<=0){if(winner<2&&!(G.cpu>=0))save.t[winner]++;newRec=winner===3&&score[0]>save.rec;if(newRec)save.rec=score[0];store();drop();state='over';shown=now;K=0;tune([523,659,784,1047,784,1047],.11);sheet()}}
   }else if(state!=='play'&&G===react&&react.st==='go')react.at=0;
   if(state==='over'){party-=dt;if(party<=0&&winner!==2){party=.35;for(const s of [0,1])if(winner===s||winner===3)fx.confetti(rnd(120,630),s?20:980,12,s?Math.PI/2:-Math.PI/2,1100)}}
   fx.update(dt);
