@@ -15,12 +15,30 @@ function point(s){score[s]++;if(G.goal&&score[s]>=G.goal)finish(s)}
 // 0 og 1: spilleren vandt, 2: uafgjort, 3: fælles spil slut
 function finish(s){if(winner>=0)return;winner=s;overIn=1.7}
 function layout(){
-  // en smal stribe ved siden af spillet er sat af til pauseknappen, så den altid ligger samme sted
-  const solo=G&&G.solo,rot=innerWidth>innerHeight&&!solo,w=innerWidth-(rot||solo?0:46),h=innerHeight-(rot?46:0),s=rot?Math.min(w/H,h/W):Math.min(w/W,h/H);
-  box=rot?{s,rot,ox:(w-H*s)/2,oy:(h-W*s)/2}:{s,rot,ox:(w-W*s)/2,oy:(h-H*s)/2};
-  $('stage').style.transform=rot?`translate(${box.ox+H*s}px,${box.oy}px) rotate(90deg) scale(${s})`:`translate(${box.ox}px,${box.oy}px) scale(${s})`;
-  $('pause').style.left=(rot?w/2:box.ox+W*s+(innerWidth-box.ox-W*s)/2)+'px';$('pause').style.top=(rot?box.oy+W*s+(innerHeight-box.oy-W*s)/2:h/2)+'px';$('pause').className=rot?'':'lod';
-  const d=Math.min(quality,devicePixelRatio||1)*s;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+  // Spillet er altid 3:4. Pauseknappen får en stribe, hvor der er mest plads: ved siden af (iPad) eller for enden (telefon)
+  const solo=G&&G.solo,iw=innerWidth,ih=innerHeight,rot=iw>ih&&!solo,A=rot?ih:iw,B=rot?iw:ih; // A går på tværs, B på langs
+  const s1=Math.min((A-46)/W,B/H),s2=Math.min(A/W,(B-100)/H),ende=!solo&&s2>s1,s=solo?Math.min(A/W,B/H):ende?s2:s1;
+  const a0=ende||solo?(A-W*s)/2:(A-46-W*s)/2,b0=(B-H*s)/2,bred=W*s,lang=H*s;
+  box=rot?{s,rot,ox:b0,oy:a0}:{s,rot,ox:a0,oy:b0};
+  const st=$('stage'),pa=$('pause');st.style.transform=rot?`translate(${b0+lang}px,${a0}px) rotate(90deg) scale(${s})`:`translate(${a0}px,${b0}px) scale(${s})`;
+  // plads uden for banen, målt i spillets egne enheder; klar- og pauseskærmen bruger den på langs
+  st.style.setProperty('--ex',Math.max(0,b0-30)/s+'px');st.className=s<.72?'lille':'';
+  const pa1=ende?A/2:a0+bred+(A-a0-bred)/2,pb=ende?b0+lang+Math.min(b0/2,44):B/2;
+  pa.style.left=(rot?B-pb:pa1)+'px';pa.style.top=(rot?pa1:pb)+'px';pa.className=rot===ende?'lod':'';
+  const kx=(rot?Math.max(a0,A-a0-bred):Math.max(a0,A-a0-bred))/s+4,ky=b0/s+4;kant={kx,ky};const k=$('kant');k.width=Math.ceil((W+2*kx)/KD);k.height=Math.ceil((H+2*ky)/KD);k.style.cssText=`left:${-kx}px;top:${-ky}px;width:${W+2*kx}px;height:${H+2*ky}px`;kantN=0;
+  $('vend').hidden=!(solo&&iw>ih&&ih<520&&!vendOk);
+  const q=s<.72?quality*1.5:quality,d=Math.min(q,devicePixelRatio||1)*s;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+}
+// farverne langs spillets kanter trækkes blødt ud, så hele skærmen er fyldt
+const KD=26;let kant={kx:0,ky:0},kantN=0,vendOk=false;
+const kantS=document.createElement('canvas');kantS.width=4;kantS.height=4;
+function tegnKant(){
+  if(kantN++%3)return;const e=$('kant'),g=e.getContext('2d'),q=kantS.getContext('2d'),w=e.width,h=e.height,x=kant.kx/KD,y=kant.ky/KD,b=W/KD,l=H/KD,p=Math.max(2,cv.width/W*5|0),cw=cv.width,ch=cv.height;
+  // hver kant koges ned til få farver i to trin, så mål og streger ikke bliver til striber
+  const kog=(sx,sy,sw,sh,lodret,dx,dy,dw,dh)=>{q.imageSmoothingQuality=g.imageSmoothingQuality='high';if(lodret)q.drawImage(cv,sx,sy,sw,sh,0,0,1,4);else q.drawImage(cv,sx,sy,sw,sh,0,0,4,1);if(lodret)g.drawImage(kantS,0,0,1,4,dx,dy,dw,dh);else g.drawImage(kantS,1,0,2,1,dx,dy,dw,dh)};
+  kog(0,0,cw*.3,p,false,0,0,w,y+1);kog(0,ch-p,cw*.3,p,false,0,y+l-1,w,y+2);
+  kog(0,0,p,ch,true,0,y,x+1,l);kog(cw-p,0,p,ch,true,x+b-1,y,x+2,l);
+  if(state==='play'){g.fillStyle='rgba(8,20,30,.16)';g.fillRect(0,0,w,h)}
 }
 function pos(e){const {s,ox,oy,rot}=box;return rot?{id:e.pointerId,x:(e.clientY-oy)/s,y:(ox+H*s-e.clientX)/s}:{id:e.pointerId,x:(e.clientX-ox)/s,y:(e.clientY-oy)/s}}
 
@@ -54,7 +72,7 @@ function sheet(){
       if(winner===3){h=newRec?'Ny rekord!':'Godt klaret!';p=`I fik ${score[0]} point sammen. Rekorden er ${save.rec}.`;if(ende()){h=ende().h;p=ende().p}}
       // mod computeren tæller sejren ikke med i den samlede stilling
       if(G.cpu>=0&&winner<2){p=`${score[s]} – ${score[1-s]} mod computeren. Det tæller ikke med i jeres samlede stilling.`;if(s===G.cpu)h=winner===s?'Computeren vandt':'Computeren tabte'}}
-    return `<div class="half p${s}"><h2>${h}</h2><p>${p}</p><div class="row">${r}</div></div>`;
+    return `<div class="half p${s}"><h2>${h}</h2><p>${enhed(p)}</p><div class="row">${r}</div></div>`;
   }).join('');
 }
 function act(a){
@@ -128,7 +146,7 @@ function frame(now){
   const k=cv.width/W;c=main;c.setTransform(k,0,0,k,0,0);
   if(fx.shake>.3)c.translate(rnd(-1,1)*fx.shake,rnd(-1,1)*fx.shake);
   G.draw();if(state==='play')fx.draw();
-  c.setTransform(k,0,0,k,0,0);panels();if(state==='over')fx.draw();
+  c.setTransform(k,0,0,k,0,0);panels();if(state==='over')fx.draw();tegnKant();
 }
 
 // ---------- menu ----------
@@ -186,6 +204,7 @@ function menuFrame(){
   c=main;
 }
 GAMES.forEach((g,i)=>$('g'+i).addEventListener('click',e=>{unlock();const r=e.currentTarget.getBoundingClientRect();start(g,r.left+r.width/2,r.top+r.height/2)}));
+for(const n of ['pointerdown','pointerup'])$('vend').addEventListener(n,e=>{e.stopPropagation();if(n==='pointerup'){vendOk=true;$('vend').hidden=true}});
 $('snd').addEventListener('click',()=>{save.snd=!save.snd;store();showMenu();unlock();beep(660,.1)});
 let arm=0;
 $('reset').addEventListener('click',()=>{const b=$('reset');if(arm){clearTimeout(arm);arm=0;save.t=[0,0];store();showMenu();b.textContent='Nulstil stilling'}else{b.textContent='Tryk igen for at nulstille';arm=setTimeout(()=>{arm=0;b.textContent='Nulstil stilling'},3000)}});

@@ -9,6 +9,9 @@ const elastic=x=>x<=0?0:x>=1?1:Math.pow(2,-9*x)*Math.sin((x*10-.75)*TAU/3)+1;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 let T=0;
 
+// på en telefon skal der ikke stå "iPad'en"
+const TLF=Math.min(screen.width,screen.height)<600,enhed=s=>TLF&&typeof s==='string'&&s.includes('iPad')?s.replace(/iPad'en/g,'telefonen').replace(/iPad/g,'telefon'):s;
+
 // ---------- gemt stilling ----------
 let save={t:[0,0],snd:true,rec:0};
 try{const s=JSON.parse(localStorage.getItem('bordduel'));if(s&&Array.isArray(s.t))save={t:[s.t[0]|0,s.t[1]|0],snd:s.snd!==false,rec:s.rec|0,kab:s.kab&&typeof s.kab==='object'?s.kab:{},mj:s.mj&&s.mj.spil&&s.mj.bedst?{spil:s.mj.spil,bedst:s.mj.bedst}:undefined,kro:s.kro,fane:s.fane,dyb:s.dyb,slim:s.slim,fest:s.fest,jok:s.jok|0,kw:s.kw&&typeof s.kw==='object'?s.kw:{}}}catch(e){}
@@ -31,7 +34,7 @@ const tune=(a,gap=.09,type='triangle')=>a.forEach((f,i)=>beep(f,.2,type,.22,f,i*
 // ---------- tegnehjælp ----------
 const cv=$('cv'),main=cv.getContext('2d');let c=main;
 const FONT='Fredoka,ui-rounded,"Arial Rounded MT Bold",sans-serif';
-function text(s,x,y,size,col,align='center'){c.font='700 '+size+'px '+FONT;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+function text(s,x,y,size,col,align='center'){s=enhed(s);c.font='700 '+size+'px '+FONT;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
 // tyk tegnefilmstekst med dybde
 function label(s,x,y,size,col='#fff',deep=INK){
   c.font='700 '+size+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
@@ -137,7 +140,7 @@ const bounce=x=>{x=clamp(x,0,1);const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function wrap(s,x,y,w,size,col){
   c.font='700 '+size+'px '+FONT;const L=[];let l='';
-  for(const q of s.split(' ')){const t=l?l+' '+q:q;if(l&&c.measureText(t).width>w){L.push(l);l=q}else l=t}L.push(l);
+  for(const q of enhed(s).split(' ')){const t=l?l+' '+q:q;if(l&&c.measureText(t).width>w){L.push(l);l=q}else l=t}L.push(l);
   L.forEach((t,i)=>text(t,x,y+(i-(L.length-1)/2)*size*1.18,size,col));
 }
 // en tyk knap tegnet på lærredet; b={x,y,w,h,t}, x og y er midten
