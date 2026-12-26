@@ -1,11 +1,11 @@
 // ---------- styring ----------
-const GAMES=[hockey,tron,react,billard,golf,kegle,tank,tov,fire,dots,othello,tafl,skib,art,tegn,vend,quiz,bold];
+const GAMES=[hockey,tron,react,billard,golf,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,kb];
 let G=null,state='menu',score=[0,0],ready=[false,false],winner=-1,overIn=0,last=0,K=1,box={s:1,ox:0,oy:0,rot:false},quality=2;
 function point(s){score[s]++;if(G.goal&&score[s]>=G.goal)finish(s)}
 // 0 og 1: spilleren vandt, 2: uafgjort, 3: fælles spil slut
 function finish(s){if(winner>=0)return;winner=s;overIn=1.7}
 function layout(){
-  const w=innerWidth,h=innerHeight,rot=w>h,s=rot?Math.min(w/H,h/W):Math.min(w/W,h/H);
+  const w=innerWidth,h=innerHeight,rot=w>h&&!(G&&G.solo),s=rot?Math.min(w/H,h/W):Math.min(w/W,h/H);
   box=rot?{s,rot,ox:(w-H*s)/2,oy:(h-W*s)/2}:{s,rot,ox:(w-W*s)/2,oy:(h-H*s)/2};
   $('stage').style.transform=rot?`translate(${box.ox+H*s}px,${box.oy}px) rotate(90deg) scale(${s})`:`translate(${box.ox}px,${box.oy}px) scale(${s})`;
   const d=Math.min(quality,devicePixelRatio||1)*s;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
@@ -23,11 +23,11 @@ function wipe(x,y,fn){
     el.forEach((e,i)=>e.animate([{clipPath:`circle(${R}px${m})`},{clipPath:'circle(0px'+m+')'}],{duration:400,delay:(2-i)*70,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'}));
     setTimeout(()=>{busy=false;el.forEach(e=>e.getAnimations().forEach(a=>a.cancel()))},560)},560);
 }
-function start(g,x=innerWidth/2,y=innerHeight/2){wipe(x,y,()=>{G=g;$('menu').hidden=$('sky').hidden=true;$('play').hidden=false;layout();newGame();state='ready';K=1;ready=[false,false];sheet()})}
+function start(g,x=innerWidth/2,y=innerHeight/2){wipe(x,y,()=>{G=g;$('menu').hidden=$('sky').hidden=true;$('play').hidden=false;layout();newGame();state=g.solo?'play':'ready';K=g.solo?0:1;ready=[false,false];sheet()})}
 function newGame(){score=[0,0];winner=-1;overIn=0;fx.clear();G.init();$('pause').style.left=G.pause[0]-27+'px';$('pause').style.top=G.pause[1]-27+'px'}
 function toMenu(){state='menu';G=null;bgc={};$('play').hidden=true;$('menu').hidden=$('sky').hidden=false;showMenu()}
 function sheet(){
-  const el=$('sheet');$('pause').hidden=state!=='play';
+  const el=$('sheet');$('pause').hidden=state!=='play'||G.solo;
   if(state==='play'){el.innerHTML='';return}
   const b=(a,t,k='')=>`<button data-a="${a}" class="${k}">${t}</button>`;
   el.innerHTML=[1,0].map(s=>{
@@ -51,7 +51,7 @@ function act(a){
   if(a==='menu')wipe(innerWidth/2,innerHeight/2,toMenu);
 }
 function drop(){for(const id of live)G.up({id},true);live.clear()}
-function pause(){if(state!=='play'||winner>=0)return;state='pause';drop();sheet()}
+function pause(){if(state!=='play'||winner>=0||G.solo)return;state='pause';drop();sheet()}
 const live=new Set(),press=new Map();let shown=0;
 const play=$('play'),actOf=b=>b.id==='pause'?'pause':b.dataset.a;
 // egne tryk i stedet for click, så begge spillere kan trykke på samme tid
@@ -119,7 +119,7 @@ $('rays').innerHTML='<path fill="#ffe25c" d="'+Array.from({length:12},(_,i)=>{co
 $('logo').innerHTML=[...'Bordduel'].map((l,i)=>`<i style="animation-delay:${i*.06}s,${1.5+i*.09}s">${l}</i>`).join('');
 const GRN=['#2fbd5f','#0c6a38','#fff'],MRK=['#0f6a3b','#07321e','#fff'],ORA=['#ff9a1f','#b85e00','#fff'],HVI=['#fffdf2','#c9d9b8',INK];
 hockey.tile=GRN;tron.tile=MRK;react.tile=ORA;dots.tile=HVI;
-$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" class="${g===hockey||g===tafl?'bred':''}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
+$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
 // små levende scener, tegnet om midten i en ramme på cirka 300 x 220
 const SCENE=[
   ()=>{ // hockey
