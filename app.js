@@ -1,5 +1,14 @@
 // ---------- styring ----------
-const GAMES=[hockey,tron,react,billard,golf,krokket,kegle,tank,tov,fire,dots,othello,tafl,mm,skib,art,tegn,vend,quiz,bold,stiger,mj,kb];
+// fanerne i menuen. Et nyt spil tilføjes her og i index.html og sw.js
+const FANER=[
+  ['Fart',[hockey,tron,react,tank,tov,quiz]],
+  ['Kugler',[billard,golf,krokket,kegle,art]],
+  ['Taktik',[fire,dots,othello,tafl,mm,skib]],
+  ['Hygge',[stiger,vend,tegn]],
+  ['Sammen',[bold]],
+  ['Alene',[mj,kb]]
+];
+const GAMES=FANER.flatMap(f=>f[1]);
 let G=null,state='menu',score=[0,0],ready=[false,false],winner=-1,overIn=0,last=0,K=1,box={s:1,ox:0,oy:0,rot:false},quality=2;
 function point(s){score[s]++;if(G.goal&&score[s]>=G.goal)finish(s)}
 // 0 og 1: spilleren vandt, 2: uafgjort, 3: fælles spil slut
@@ -122,7 +131,7 @@ $('rays').innerHTML='<path fill="#ffe25c" d="'+Array.from({length:12},(_,i)=>{co
 $('logo').innerHTML=[...'Bordduel'].map((l,i)=>`<i style="animation-delay:${i*.06}s,${1.5+i*.09}s">${l}</i>`).join('');
 const GRN=['#2fbd5f','#0c6a38','#fff'],MRK=['#0f6a3b','#07321e','#fff'],ORA=['#ff9a1f','#b85e00','#fff'],HVI=['#fffdf2','#c9d9b8',INK];
 hockey.tile=GRN;tron.tile=MRK;react.tile=ORA;dots.tile=HVI;
-$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" class="${g===kb?'bred':''}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.12+i*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
+$('games').innerHTML=GAMES.map((g,i)=>`<button id="g${i}" style="--c:${g.tile[0]};--d:${g.tile[1]};--t:${g.tile[2]};--r:${i%2?9:-9}deg;animation-delay:${.05+FANER.find(f=>f[1].includes(g))[1].indexOf(g)*.045}s"><canvas></canvas><span>${g.name}</span></button>`).join('');
 // små levende scener, tegnet om midten i en ramme på cirka 300 x 220
 const SCENE=[
   ()=>{ // hockey
@@ -156,12 +165,18 @@ const SCENE=[
     for(let j=0;j<2;j++)for(let i=0;i<4;i++){disc(X(i),Y(j)+4,13,'#07321e');disc(X(i),Y(j),13,'#1c7a4b');disc(X(i)-4,Y(j)-4,4,'#a9f0c4')}c.restore();
   }];
 [hockey,tron,react,dots].forEach((g,i)=>g.scene=SCENE[i]);
+// kun spillene på den valgte fane vises og tegnes. "Alle" viser det hele i en liste, der kan rulles
+let fane=0;
+$('faner').innerHTML=[...FANER.map(f=>f[0]),'Alle'].map((n,i)=>`<button id="f${i}">${n}</button>`).join('');
+function visFane(n){fane=clamp(n|0,0,FANER.length);save.fane=fane;const L=fane<FANER.length?FANER[fane][1]:GAMES;GAMES.forEach((g,i)=>$('g'+i).hidden=!L.includes(g));for(let i=0;i<=FANER.length;i++)$('f'+i).className=i===fane?'on':'';$('games').className=fane<FANER.length?(L.length<5?'faa':L.length<10?'nogle':''):'alle';$('games').scrollTop=0}
+for(let i=0;i<=FANER.length;i++)$('f'+i).addEventListener('click',()=>{unlock();beep(440+i*60,.07,'triangle',.18,600+i*60);visFane(i);store()});
+visFane(save.fane===undefined?FANER.length:save.fane);
 const tiles=GAMES.map((g,i)=>$('g'+i).firstChild),av=[$('a0'),$('a1')];
 function fit(e){const d=Math.min(2,devicePixelRatio||1),w=Math.round(e.clientWidth*d),h=Math.round(e.clientHeight*d);if(e.width!==w||e.height!==h){e.width=w;e.height=h}c=e.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.translate(w/2,h/2);return[w,h]}
 let tick2=0;
 function menuFrame(){
   // hver scene tegnes hvert andet billede, så menuen er let at vise
-  tick2^=1;tiles.forEach((e,i)=>{if((i&1)!==tick2)return;const [w,h]=fit(e),k=Math.min(w/350,h/205);c.scale(k,k);c.translate(0,6);c.lineCap=c.lineJoin='round';GAMES[i].scene()});
+  tick2^=1;const top=$('games').getBoundingClientRect();tiles.forEach((e,i)=>{if((i&1)!==tick2||$('g'+i).hidden)return;if(fane===FANER.length){const r=e.getBoundingClientRect();if(r.bottom<top.top||r.top>top.bottom)return}const [w,h]=fit(e),k=Math.min(w/350,h/205);c.scale(k,k);c.translate(0,6);c.lineCap=c.lineJoin='round';GAMES[i].scene()});
   av.forEach((e,s)=>{const [w]=fit(e),k=w/100,lead=save.t[s]>save.t[1-s],j=Math.abs(Math.sin(T*3+s*1.6))*5;c.scale(k,k);blob(0,14-j,29,s,{rot:0,noShadow:true,crown:lead,look:[s?-50:50,20],mood:lead?'jubel':'glad'})});
   c=main;
 }

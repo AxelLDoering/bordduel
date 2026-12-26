@@ -28,7 +28,7 @@ button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(110vw)}}
 
-#menu{position:relative;height:100%;display:flex;flex-direction:column;gap:16px;padding:16px 22px 20px;max-width:1240px;margin:auto;overflow-y:auto}
+#menu{position:relative;height:100%;display:flex;flex-direction:column;gap:16px;padding:16px 22px 20px;max-width:1240px;margin:auto;overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 h1{margin:0;font:700 68px/1 Fredoka,ui-rounded,sans-serif;color:#fff;letter-spacing:-.5px;white-space:nowrap}
 h1 i{display:inline-block;font-style:normal;text-shadow:0 2px 0 #12894a,0 4px 0 #12894a,0 6px 0 #0c6a38,0 8px 0 #0c6a38,0 12px 0 rgba(12,61,39,.22);animation:drop .7s var(--pop) backwards,hop 4.5s ease-in-out infinite}
@@ -41,7 +41,15 @@ h1 i{display:inline-block;font-style:normal;text-shadow:0 2px 0 #12894a,0 4px 0 
 #tally b:first-of-type{border-right:4px solid #e3efe6}
 @keyframes pop{from{transform:scale(0) rotate(-6deg)}}
 #games{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(108px,1fr);gap:20px 14px;padding-bottom:12px}
-#games .bred{grid-column:span 2}
+#games{overflow-y:auto;overflow-x:hidden;margin:0 -10px;padding:6px 10px 16px;min-height:0;-webkit-overflow-scrolling:touch}
+#games.nogle{grid-template-columns:repeat(3,minmax(0,1fr))}
+#games.faa{grid-template-columns:repeat(2,minmax(0,1fr))}
+#games.faa,#games.nogle{grid-auto-rows:minmax(132px,250px);align-content:start}
+#games.nogle span{font-size:22px}#games.faa span{font-size:26px}
+#games.alle{grid-auto-rows:148px}
+#faner{display:flex;gap:8px;background:rgba(12,61,39,.16);padding:6px;border-radius:28px}
+#faner button{flex:1 1 auto;min-height:46px;padding:0 4px;border-radius:23px;background:none;color:var(--ink);font-size:19px}
+#faner button.on{background:#fff;box-shadow:0 4px 0 #0c6a38}
 #games button{position:relative;padding:0;border-radius:28px;background:var(--c);color:var(--t);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),0 9px 0 var(--d),0 16px 0 rgba(12,61,39,.2);transition:transform .16s var(--pop),box-shadow .16s;animation:card .65s var(--pop) backwards;display:flex;flex-direction:column;overflow:hidden}
 #games button:active{transform:translateY(10px) scale(.985);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),0 2px 0 var(--d),0 5px 0 rgba(12,61,39,.2)}
 @keyframes card{from{transform:translateY(90px) scale(.5) rotate(var(--r));opacity:0}}
@@ -77,8 +85,8 @@ footer button:active{transform:translateY(5px);box-shadow:0 1px 0 #0c6a38}
 .half button.down{transform:translateY(7px);box-shadow:0 1px 0 var(--k)}
 #wipe div{position:absolute;inset:0;clip-path:circle(0 at 50% 50%)}
 #wipe{pointer-events:none;z-index:9}
-@media(orientation:landscape) and (min-width:900px){#games{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:560px){#menu{padding:14px 16px;gap:14px}h1{font-size:46px}#games{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(132px,1fr);gap:20px 14px}#games span{font-size:19px}#tally canvas{width:54px;height:54px}#tally b{font-size:32px}}
+@media(orientation:landscape) and (min-width:900px){#games{grid-template-columns:repeat(6,minmax(0,1fr))}#games.nogle{grid-template-columns:repeat(4,minmax(0,1fr))}#games.faa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#menu{padding:14px 16px;gap:14px}h1{font-size:46px}#games,#games.nogle,#games.faa{grid-template-columns:repeat(2,minmax(0,1fr))}#faner{overflow-x:auto}#faner button{flex:none;padding:0 14px}#games{grid-auto-rows:minmax(132px,1fr);gap:20px 14px}#games span{font-size:19px}#tally canvas{width:54px;height:54px}#tally b{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -94,6 +102,7 @@ footer button:active{transform:translateY(5px);box-shadow:0 1px 0 #0c6a38}
     <h1 id="logo" aria-label="Bordduel"></h1>
     <div id="tally" aria-label="Samlet stilling"><canvas id="a0"></canvas><b id="t0">0</b><b id="t1">0</b><canvas id="a1"></canvas></div>
   </header>
+  <nav id="faner"></nav>
   <section id="games"></section>
   <footer><button id="snd">Lyd: til</button><span id="udg"></span><button id="reset">Nulstil stilling</button></footer>
 </main>
