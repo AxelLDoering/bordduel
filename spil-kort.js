@@ -70,7 +70,7 @@ function taarn(navn,id,lag,o,form,jok){
     slut(){if(!this.rest())return 1;return kb.P[0].length||kb.P.some((p,i)=>i>1&&p.length&&kb.op[p[0]]&&this.nabo(p[0]))?0:-1},
     ikon(u){const s=o.ikon;B.forEach(b=>kortTegn(b.l===lag.length-1?(b.x<375?6:20):-1,(b.x-375)/o.b*s[0],-52+b.l*s[1]+(b.l===lag.length-1?Math.sin(u*3)*2:0),1,s[2]))}};
 }
-const JOKERE=[8,4,6,10,12];
+const JOKERE=[4,6,8,10,12];
 const midt=n=>[...Array(n).keys()].map(i=>i-(n-1)/2);
 const KABALER=[syv(1),syv(3),{
   navn:'Kongekabalen',id:'konge',regel:'Kortene ligger i 13 bunker, én til hver værdi. Læg det vendte kort under bunken med samme værdi, og tag så det øverste kort dér. Når den fjerde konge kommer, er det slut. Er alle kort vendt, er kabalen gået op! Det er rent held og sker cirka én gang ud af 13.',ingenFortryd:true,
