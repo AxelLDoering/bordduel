@@ -48,6 +48,23 @@ const syv=vend=>({
   selv(){if(kb.P[0].length||kb.P[1].length||kb.P.slice(6).some(p=>p.some(n=>!kb.op[n])))return null;for(let i=6;i<13;i++){const p=kb.P[i];if(p.length)for(let t=2;t<6;t++)if(this.kan([top1(p)],i,t))return[i,t]}return null},
   ikon(u){[[0,-20,-1],[1,-6,-1],[2,8,12]].forEach(([i,y,n])=>{kortTegn(n,(i-1)*78,y-10,1,.72);if(i)kortTegn(i===1?24:n,(i-1)*78,y+12,1,.72)})}
 });
+// Brugerens egne kabaler: 8-talskabalen og 2-tårnskabalen har samme regler, men hver sin form.
+// lag: x-pladser i hvert lag fra det bageste til spidsen. Et kort er dækket, til de kort i næste lag, der ligger ind over det, er taget.
+function taarn(navn,id,lag,o,form){
+  const B=[];lag.forEach((L,l)=>L.forEach(x=>B.push({l,x:375+x*o.b,y:o.y+l*o.h,z:o.z,tom:1})));
+  const DK=B.map(a=>B.map((b,i)=>b.l===a.l+1&&Math.abs(b.x-a.x)<o.b*.6?i+2:-1).filter(i=>i>0));
+  return{navn,id,regel:'Vend et kort fra bunken. Du må tage et åbent kort, der er én højere eller én lavere, lige meget hvilken kulør. Det kort, du tager, bliver dit nye kort. Når alle kort oven på et kort er væk, vendes det. '+form+' Tag alle kortene, før bunken er brugt op!',
+    D:[{x:300,y:872,z:1.1,antal:1},{x:450,y:872,z:1.1},...B],DK,
+    giv(b){const P=this.D.map((d,i)=>i<2?[]:[b.pop()*2+(DK[i-2].length?0:1)]);P[0]=b.map(n=>n*2);return P},
+    tag:(i,j)=>i>1&&!!kb.op[kb.P[i][j]],nabo(n){const h=top1(kb.P[1]);return h!==undefined&&Math.abs(va(h)-va(n))===1},
+    kan(k,fra,til){return til===1&&fra>1&&this.nabo(k[0])},auto(k){return this.nabo(k[0])?1:-1},
+    tryk(i){if(i||!kb.P[0].length)return false;kb.husk();const n=kb.P[0].pop();kb.P[1].push(n);kb.vend(n,1);beep(330,.07,'triangle',.16,480);return true},
+    efter(){let q=0;DK.forEach((L,i)=>{const n=kb.P[i+2][0];if(n!==undefined&&!kb.op[n]&&L.every(d=>!kb.P[d].length))kb.vend(n,1,.12+q++*.08)})},
+    rest:()=>kb.P.slice(2).filter(p=>p.length).length,
+    slut(){if(!this.rest())return 1;return kb.P[0].length||kb.P.some((p,i)=>i>1&&p.length&&kb.op[p[0]]&&this.nabo(p[0]))?0:-1},
+    ikon(u){const s=o.ikon;B.forEach(b=>kortTegn(b.l===lag.length-1?(b.x<375?6:20):-1,(b.x-375)/o.b*s[0],-52+b.l*s[1]+(b.l===lag.length-1?Math.sin(u*3)*2:0),1,s[2]))}};
+}
+const midt=n=>[...Array(n).keys()].map(i=>i-(n-1)/2);
 const KABALER=[syv(1),syv(3),{
   navn:'Kongekabalen',id:'konge',regel:'Kortene ligger i 13 bunker, én til hver værdi. Læg det vendte kort under bunken med samme værdi, og tag så det øverste kort dér. Når den fjerde konge kommer, er det slut. Er alle kort vendt, er kabalen gået op! Det er rent held og sker cirka én gang ud af 13.',ingenFortryd:true,
   D:[...Array(13).keys()].map(i=>({x:i<10?95+i%5*140:95+(i-10)*140,y:[280,545,810][i/5|0],op:1,m:VAL[i]})).concat({x:602,y:800,z:1.25}),
@@ -65,7 +82,8 @@ const KABALER=[syv(1),syv(3),{
   tryk(i){if(i||!kb.P[0].length)return false;kb.husk();for(let q=1;q<5;q++){const n=kb.P[0].pop();kb.P[q].push(n);kb.vend(n,1,q*.08);kb.C[n].w=q*.08;beep(420+q*60,.07,'triangle',.14,560+q*60,q*.08)}return true},efter(){},
   slut(){if(kb.P[5].length===48)return 1;if(kb.P[0].length)return 0;const L=[1,2,3,4];if(L.some(i=>kb.P[i].length&&this.vaek(top1(kb.P[i]))))return 0;return L.some(i=>!kb.P[i].length)&&L.some(i=>kb.P[i].length>1)?0:-1},rest:()=>48-kb.P[5].length,
   ikon(u){[12,25,38,51].forEach((n,i)=>kortTegn(n,-93+i*62,8-Math.abs(Math.sin(u*2.4+i*.7))*9,1,.62))}
-},{navn:'8-talskabalen',id:'otte',snart:true,ikon(){[7,20,33].forEach((n,i)=>kortTegn(n,-60+i*60,6,1,.7,(i-1)*.16))}},{navn:'2-tonskabalen',id:'toton',snart:true,ikon(){[1,14].forEach((n,i)=>kortTegn(n,-34+i*68,6,1,.72,i?.12:-.12))}}];
+},taarn('8-talskabalen','otte',[8,7,6,5,4,3,2,1].map(midt),{b:88,h:66,y:165,z:.9,ikon:[30,13,.3]},'Kun spidsen er åben fra start.'),
+  taarn('2-tårnskabalen','taarne',[midt(9),...[4,3,2,1].map(n=>[...midt(n).map(x=>x-2),...midt(n).map(x=>x+2)])],{b:80,h:92,y:180,z:.81,ikon:[29,21,.29]},'De to spidser er åbne fra start.')];
 
 const kb={name:'Kabaler',solo:true,rule:'',goal:0,pause:[700,40],tile:['#e8447a','#8f1c44','#fff'],
   KN:{menu:{x:92,y:42,w:148,h:54,t:'Menu'},ny:{x:396,y:42,w:148,h:54,t:'Ny'},fort:{x:560,y:42,w:160,h:54,t:'Fortryd'},regel:{x:694,y:42,w:76,h:54,t:'?'}},
@@ -95,11 +113,11 @@ const kb={name:'Kabaler',solo:true,rule:'',goal:0,pause:[700,40],tile:['#e8447a'
     if(d.op){const u=p.filter(n=>this.op[n]).length;return j<u?[d.x,d.y-(u-j-(u===p.length?1:0))*38]:[d.x-(j-u)*1.5,d.y-(j-u)*2]}
     if(!d.dy)return[d.x,d.y-Math.min(8,j*.3)];let y=0,s=0;const L=n=>this.op[n]?d.dy:15;p.forEach((n,q)=>{if(q<p.length-1)s+=L(n)});const z=Math.min(1,(980-KH/2-d.y)/Math.max(1,s));for(let q=0;q<j;q++)y+=L(p[q])*z;return[d.x,d.y+y];
   },
-  find(p){for(let i=this.P.length-1;i>=0;i--){const d=this.r.D[i],z=d.z||1;for(let j=this.P[i].length-1;j>=0;j--){const [x,y]=this.plads(i,j);if(Math.abs(p.x-x)<KB/2*z+3&&Math.abs(p.y-y)<KH/2*z+3)return[i,j]}if(Math.abs(p.x-d.x)<KB/2+3&&Math.abs(p.y-d.y)<KH/2+3)return[i,-1]}return null},
+  find(p){for(let i=this.P.length-1;i>=0;i--){const d=this.r.D[i],z=d.z||1;for(let j=this.P[i].length-1;j>=0;j--){const [x,y]=this.plads(i,j);if(Math.abs(p.x-x)<KB/2*z+3&&Math.abs(p.y-y)<KH/2*z+3)return[i,j]}if(!d.tom&&Math.abs(p.x-d.x)<KB/2+3&&Math.abs(p.y-d.y)<KH/2+3)return[i,-1]}return null},
   down(p){
     if(this.ned||this.d)return;const N=(k,b)=>{if(hit(b,p)){this.ned={id:p.id,k};beep(520,.07,'triangle',.18,780);return true}};
     if(N('menu',this.KN.menu))return;
-    if(!this.r){KABALER.forEach((r,i)=>{if(!r.snart&&!this.ned&&hit(this.felt(i),p)){this.ned={id:p.id,k:i};beep(420,.08,'triangle',.18,640)}});return}
+    if(!this.r){KABALER.forEach((r,i)=>{if(!this.ned&&hit(this.felt(i),p)){this.ned={id:p.id,k:i};beep(420,.08,'triangle',.18,640)}});return}
     if(this.vis){this.ned={id:p.id,k:'luk'};return}
     for(const k of ['ny','fort','regel'])if(!(k==='fort'&&(this.r.ingenFortryd||!this.V.length||this.slut))&&N(k,this.KN[k]))return;
     if(this.slut){if(T-this.st>1)this.SL.forEach((b,i)=>this.ned||N('s'+i,b));return}
@@ -133,7 +151,7 @@ const kb={name:'Kabaler',solo:true,rule:'',goal:0,pause:[700,40],tile:['#e8447a'
   draw(){
     bg('kab'+(this.r?this.r.id:''),()=>{
       const g=c.createRadialGradient(375,460,60,375,500,760);g.addColorStop(0,'#35bf66');g.addColorStop(1,'#137a40');c.fillStyle=g;c.fillRect(0,0,W,H);for(let i=0;i<11;i++)for(let j=0;j<14;j++)if((i+j)%2)kuloer((i+j*2)%4,i*75,j*75+20,13,'rgba(255,255,255,.055)');
-      if(this.r)for(const d of this.r.D){const z=d.z||1;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;c.fillStyle='rgba(0,60,30,.22)';rr(d.x-KB/2*z+2,d.y-KH/2*z+2,KB*z-4,KH*z-6,14);c.fill();c.stroke();if(d.m==='↻'){c.beginPath();c.lineWidth=7;c.arc(d.x,d.y,20,.6,TAU-.3);c.stroke();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.moveTo(d.x+31,d.y-16);c.lineTo(d.x+27,d.y+7);c.lineTo(d.x+8,d.y-7);c.fill()}else if(d.m)text(d.m,d.x,d.y,44,'rgba(255,255,255,.35)')}
+      if(this.r)for(const d of this.r.D){if(d.tom)continue;const z=d.z||1;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;c.fillStyle='rgba(0,60,30,.22)';rr(d.x-KB/2*z+2,d.y-KH/2*z+2,KB*z-4,KH*z-6,14);c.fill();c.stroke();if(d.m==='↻'){c.beginPath();c.lineWidth=7;c.arc(d.x,d.y,20,.6,TAU-.3);c.stroke();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.moveTo(d.x+31,d.y-16);c.lineTo(d.x+27,d.y+7);c.lineTo(d.x+8,d.y-7);c.fill()}else if(d.m)text(d.m,d.x,d.y,44,'rgba(255,255,255,.35)')}
     });
     if(!this.r){this.valg();return}
     const O=[],F=[],d=this.d;this.P.forEach((p,i)=>{const D=this.r.D[i];p.forEach((n,j)=>{if(!D.dy&&!D.vifte&&!D.op&&j<p.length-3&&!this.C[n].fly)return;const g=d&&d.m&&d.k.includes(n);(g?F:this.C[n].fly?F:O).push([n,D,g])})});if(d&&d.m)F.sort((a,b)=>a[2]-b[2]);
@@ -144,13 +162,14 @@ const kb={name:'Kabaler',solo:true,rule:'',goal:0,pause:[700,40],tile:['#e8447a'
       const C=this.C[n],q=clamp((T-C.ft)/.26,0,1),u=q<.5?!this.op[n]:!!this.op[n],k=C.ft<0?1:Math.abs(Math.cos(q*Math.PI)),sh=C.r<.4?Math.sin(C.r*45)*7*(1-C.r/.4):0,hop=this.slut>0?Math.abs(Math.sin((T-this.st)*5+C.x*.012))*22*Math.min(1,T-this.st):0;kortTegn((C.ft<0?this.op[n]:u)?n:-1,C.x+sh,C.y-hop,k,(D.z||1)*(g?1.07:1),C.a);
     }
     if(this.r.id==='konge')this.r.D.forEach((D,i)=>{if(i>12)return;const h=this.P[13].length&&va(this.P[13][0])===i;disc(D.x,D.y+KH/2+3,19,'#0c5a33');disc(D.x,D.y+KH/2,19,h?SUN:'#fff');text(VAL[i],D.x,D.y+KH/2+1,22,INK)});
+    this.r.D.forEach((D,i)=>{const n=this.P[i].length;if(D.antal){disc(D.x-62,D.y-60,21,'#0c5a33');disc(D.x-62,D.y-63,21,n>3?'#fff':SUN);text(n,D.x-62,D.y-62,23,INK)}});
     this.knapper(['menu','ny',...(this.r.ingenFortryd?[]:['fort']),'regel']);text(this.r.navn,244,42,this.r.navn.length>13?17:21,'#fff');
     if(this.slut){const e=elastic((T-this.st-.7)/.7),op=this.slut>0;if(e>0){c.save();c.translate(375,560);c.scale(e,e);c.translate(-375,-560);c.fillStyle='rgba(4,50,25,.35)';rr(75,408,600,310,48);c.fill();c.fillStyle=op?'#b87e00':'#0f3f9e';rr(75,398,600,310,48);c.fill();c.fillStyle=op?SUN:COL[0];rr(75,388,600,310,48);c.fill();blob(375,390,58,0,{rot:0,noShadow:true,crown:op,mood:op?'jubel':'ked',tears:!op});label(op?'Den gik op!':'Den gik ikke op',375,494,op?62:54);text(op?'Det er gang nummer '+save.kw[this.r.id]:this.r.rest()+' kort manglede. Prøv igen!',375,556,26,op?INK:'#fff');this.SL.forEach((b,i)=>knap(b,'#fff','rgba(12,61,39,.4)',INK,this.ned&&this.ned.k==='s'+i,30));c.restore()}}
     if(this.vis){c.fillStyle='rgba(4,45,22,.6)';c.fillRect(0,0,W,H);c.fillStyle='#c9d9b8';rr(60,290,630,440,44);c.fill();c.fillStyle='#fffdf2';rr(60,280,630,440,44);c.fill();text(this.r.navn,375,340,40,INK);wrap(this.r.regel,375,505,550,25,INK);text('Tryk for at lukke',375,682,22,'#1c7a4b')}
   },
   valg(){
     this.knapper(['menu']);label('Vælg kabale',430,44,42);
-    KABALER.forEach((r,i)=>{const b=this.felt(i),e=elastic((T-this.t0-i*.06)/.7),n=this.ned&&this.ned.k===i,w=save.kw&&save.kw[r.id],f=save.kab&&save.kab[r.id];c.save();c.translate(b.x,b.y);c.scale(e,e);if(r.snart)c.globalAlpha=.6;c.fillStyle='rgba(4,50,25,.35)';rr(-170,-116,340,264,34);c.fill();c.fillStyle='#0c5a33';rr(-170,-124,340,264,34);c.fill();const d=n?8:0;c.fillStyle=r.snart?'#5fae7b':'#22a957';rr(-170,-132+d,340,264,34);c.fill();c.save();c.translate(0,-38+d);r.ikon(T);c.restore();if(r.snart)c.globalAlpha=.6;text(r.navn,0,74+d,30,'#fff');text(r.snart?'Kommer snart':f?'Fortsæt spillet':w?'Gået op '+w+(w>1?' gange':' gang'):'For én spiller',0,108+d,20,f?SUN:'#c8f5d5');c.restore()});
+    KABALER.forEach((r,i)=>{const b=this.felt(i),e=elastic((T-this.t0-i*.06)/.7),n=this.ned&&this.ned.k===i,w=save.kw&&save.kw[r.id],f=save.kab&&save.kab[r.id];c.save();c.translate(b.x,b.y);c.scale(e,e);c.fillStyle='rgba(4,50,25,.35)';rr(-170,-116,340,264,34);c.fill();c.fillStyle='#0c5a33';rr(-170,-124,340,264,34);c.fill();const d=n?8:0;c.fillStyle='#22a957';rr(-170,-132+d,340,264,34);c.fill();c.save();c.translate(0,-38+d);r.ikon(T);c.restore();text(r.navn,0,74+d,30,'#fff');text(f?'Fortsæt spillet':w?'Gået op '+w+(w>1?' gange':' gang'):'For én spiller',0,108+d,20,f?SUN:'#c8f5d5');c.restore()});
   },
   scene(){[[25,-1],[12,0],[51,1]].forEach(([n,k])=>kortTegn(n,k*(62+Math.sin(T*1.6)*10),6+Math.abs(k)*10,1,1.12,k*(.24+Math.sin(T*1.6)*.05)))}
 };
