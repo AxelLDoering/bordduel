@@ -1,4 +1,4 @@
-// Kuglespil: minigolf, billard og keglebillard
+// Kuglespil: minigolf, billard og skomager
 
 // ---------- fælles sigte: træk bagud, og slip ----------
 const sigte={
@@ -101,7 +101,7 @@ function rulKugler(B,dt,e){
   const n=10,h=dt/n;
   for(let q=0;q<n;q++){
     for(const b of B){if(b.ned)continue;b.x+=b.vx*h;b.y+=b.vy*h;const v=Math.hypot(b.vx,b.vy);if(v>0){const u=Math.max(0,v*Math.exp(-.42*h)-48*h);b.vx*=u/v;b.vy*=u/v;b.rol=(b.rol||0)+v*h/BR}if(e.step)e.step(b);if(b.ned)continue;
-      let k=0;if(b.x<BO[0]+BR){b.x=BO[0]+BR;k=Math.abs(b.vx);b.vx=k*.82}if(b.x>BO[1]-BR){b.x=BO[1]-BR;k=Math.abs(b.vx);b.vx=-k*.82}if(b.y<BO[2]+BR){b.y=BO[2]+BR;k=Math.abs(b.vy);b.vy=k*.82}if(b.y>BO[3]-BR){b.y=BO[3]-BR;k=Math.abs(b.vy);b.vy=-k*.82}if(k>70)beep(150,.06,'triangle',clamp(k/4500,.03,.2),100)}
+      let k=-1;if(b.x<BO[0]+BR){b.x=BO[0]+BR;k=Math.abs(b.vx);b.vx=k*.82}if(b.x>BO[1]-BR){b.x=BO[1]-BR;k=Math.abs(b.vx);b.vx=-k*.82}if(b.y<BO[2]+BR){b.y=BO[2]+BR;k=Math.abs(b.vy);b.vy=k*.82}if(b.y>BO[3]-BR){b.y=BO[3]-BR;k=Math.abs(b.vy);b.vy=-k*.82}if(k>1&&e.bande)e.bande(b);if(k>70)beep(150,.06,'triangle',clamp(k/4500,.03,.2),100)}
     for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a.ned||b.ned)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=BR*2||d===0)continue;const ux=dx/d,uy=dy/d,o=(BR*2-d)/2;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o;const v=(a.vx-b.vx)*ux+(a.vy-b.vy)*uy;if(v<=0)continue;const m=v*.97;a.vx-=m*ux;a.vy-=m*uy;b.vx+=m*ux;b.vy+=m*uy;if(e.ram)e.ram(a,b);if(v>25)beep(1100,.035,'triangle',clamp(v/3500,.03,.22),800);if(v>500)fx.burst((a.x+b.x)/2,(a.y+b.y)/2,4,['#fff'],200,5)}
   }
   return B.some(b=>!b.ned&&Math.hypot(b.vx,b.vy)>4);
@@ -120,15 +120,20 @@ function kugle(b,o={}){
   if(s<2){c.save();c.translate(x,y);const a=s?Math.PI:0;c.rotate(a);face(r*.92,s,{mood:o.mood||'glad',ph:b.ph||0,look:o.look},a);c.restore()}else if(s===3)star(x,y,r*.6,SUN,b.rol||0);else if(s===4)star(x,y,r*.55,'#fff',b.rol||0);
   oval(x-r*.38,y-r*.5,r*.26,r*.15,'rgba(255,255,255,.85)',-.6);
 }
+// det første, en kugle rammer på en lige linje: en anden kugle (hit) eller banden (kx: en langside)
+function foerste(b,B,ux,uy){
+  let t=1e9,hit=null;for(const o of B){if(o===b||o.ned)continue;const dx=o.x-b.x,dy=o.y-b.y,p=dx*ux+dy*uy,q=dx*dx+dy*dy-p*p,R=4*BR*BR;if(p<=0||q>=R)continue;const d=p-Math.sqrt(R-q);if(d<t){t=d;hit=o}}
+  const [x0,x1,y0,y1]=BO,wx=ux>0?(x1-BR-b.x)/ux:ux<0?(x0+BR-b.x)/ux:1e9,wy=uy>0?(y1-BR-b.y)/uy:uy<0?(y0+BR-b.y)/uy:1e9,w=Math.max(0,Math.min(wx,wy));if(w<t){t=w;hit=null}
+  return{t,hit,kx:wx<wy,x:b.x+ux*t,y:b.y+uy*t};
+}
 // sigtelinje, tænkt kugle og kø; returnerer intet
-function koe(g,b,B,s,slag){
+function koe(g,b,B,s,slag,hjaelp){
   const a=g.aim,v=a&&sigte.vel(a,1500);let ux=0,uy=-1,k=0;if(v){const m=Math.hypot(v[0],v[1]);ux=v[0]/m;uy=v[1]/m;k=v[2]}else if(!slag)return;
   if(slag){ux=slag.ux;uy=slag.uy;const q=slag.t/.16;if(q>1.6)return;k=slag.k*(1-Math.min(1,q))-.12}
   else{
-    let t=1e9,hit=null;for(const o of B){if(o===b||o.ned)continue;const dx=o.x-b.x,dy=o.y-b.y,p=dx*ux+dy*uy,q=dx*dx+dy*dy-p*p,R=4*BR*BR;if(p<=0||q>=R)continue;const d=p-Math.sqrt(R-q);if(d<t){t=d;hit=o}}
-    const [x0,x1,y0,y1]=BO,w=Math.min(ux>0?(x1-BR-b.x)/ux:ux<0?(x0+BR-b.x)/ux:1e9,uy>0?(y1-BR-b.y)/uy:uy<0?(y0+BR-b.y)/uy:1e9);if(w<t){t=w;hit=null}
-    c.lineCap='round';c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=4;c.setLineDash([2,13]);c.lineDashOffset=-T*40;c.beginPath();c.moveTo(b.x+ux*BR,b.y+uy*BR);c.lineTo(b.x+ux*t,b.y+uy*t);c.stroke();c.setLineDash([]);c.lineDashOffset=0;const gx=b.x+ux*t,gy=b.y+uy*t;c.lineWidth=3;c.beginPath();c.arc(gx,gy,BR,0,TAU);c.stroke();
-    if(hit){const dx=hit.x-gx,dy=hit.y-gy,d=Math.hypot(dx,dy);c.strokeStyle=SUN;c.lineWidth=5;c.beginPath();c.moveTo(hit.x+dx/d*BR,hit.y+dy/d*BR);c.lineTo(hit.x+dx/d*(BR+52),hit.y+dy/d*(BR+52));c.stroke()}
+    const {t,hit,x:gx,y:gy}=foerste(b,B,ux,uy);
+    c.lineCap='round';c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=4;c.setLineDash([2,13]);c.lineDashOffset=-T*40;c.beginPath();c.moveTo(b.x+ux*BR,b.y+uy*BR);c.lineTo(b.x+ux*t,b.y+uy*t);c.stroke();c.setLineDash([]);c.lineDashOffset=0;c.lineWidth=3;c.beginPath();c.arc(gx,gy,BR,0,TAU);c.stroke();
+    if(hit){const dx=hit.x-gx,dy=hit.y-gy,d=Math.hypot(dx,dy);c.strokeStyle=SUN;c.lineWidth=5;c.beginPath();c.moveTo(hit.x+dx/d*BR,hit.y+dy/d*BR);c.lineTo(hit.x+dx/d*(BR+52),hit.y+dy/d*(BR+52));c.stroke();if(hjaelp){let x=hit.x,y=hit.y,vx=dx/d,vy=dy/d;c.lineWidth=3;c.globalAlpha=.75;c.setLineDash([2,11]);c.beginPath();c.moveTo(x,y);for(let i=0,L=0;i<2&&L<620;i++){const f=foerste({x,y},[],vx,vy),k=Math.min(f.t,620-L);x+=vx*k;y+=vy*k;L+=k;c.lineTo(x,y);if(k<f.t)break;if(f.kx)vx*=-.82;else vy*=-.82;const m=Math.hypot(vx,vy);vx/=m;vy/=m}c.stroke();c.setLineDash([]);c.globalAlpha=1}}
     sigte.kraft(b.x,b.y,k,s);
   }
   const d=BR+8+k*90,X=slag?slag.x:b.x,Y=slag?slag.y:b.y;c.save();c.translate(X-ux*d,Y-uy*d);c.rotate(Math.atan2(uy,ux));c.fillStyle='rgba(0,45,20,.25)';c.beginPath();c.moveTo(0,8);c.lineTo(-300,16);c.lineTo(-300,30);c.lineTo(0,15);c.fill();const p=(x0,x1,col)=>{const f=x=>4+(-x)*.0165;c.fillStyle=col;c.beginPath();c.moveTo(x0,-f(x0));c.lineTo(x1,-f(x1));c.lineTo(x1,f(x1));c.lineTo(x0,f(x0));c.fill()};p(0,-7,'#4fa0ff');p(-7,-20,'#fff');p(-20,-190,'#e5aa55');p(-190,-205,'#fff');p(-205,-300,DARK[s]);c.restore();
@@ -136,6 +141,8 @@ function koe(g,b,B,s,slag){
 
 // ---------- Billard ----------
 const LOM=[[96,128],[654,128],[96,872],[654,872],[90,500],[660,500]];
+// hvilket hul kuglen er faldet i: hj er grebet i hjørnerne, mi i midten
+const iHul=(b,hj,mi)=>LOM.find((l,i)=>Math.hypot(b.x-l[0],b.y-l[1])<(i<4?hj:mi));
 const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slut af med den sorte. Træk bagud, og slip for at støde. Ryger den sorte ned for tidligt, taber du!',goal:0,pause:[716,560],tile:['#1fa552','#0b5a30','#fff'],
   init(){
     barInit(this);this.turn=this.first=1-(this.first||0);const f=this.turn,Y=y=>f?H-y:y,sort=[0,1,0,1,0,1,0,1,0,1,0,1,0,1].map((s,i)=>s);shuffle(sort);this.B=[{s:2,x:375,y:Y(690),vx:0,vy:0}];let n=0;
@@ -154,7 +161,7 @@ const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slu
     if(this.vent>0){this.vent-=dt;return}if(!this.rul)return;const q=this.slag;if(q){q.t+=dt;if(q.t>=.16&&!q.ok){q.ok=true;const b=this.hvid();b.vx=q.v[0];b.vy=q.v[1];beep(420,.06,'triangle',.3,260);fx.burst(b.x,b.y,5,['#fff','#4fa0ff'],180,6)}if(!q.ok)return}
     const go=rulKugler(this.B,dt,{
       ram:(a,b)=>{if(!this.ramt&&(a.s===2||b.s===2))this.ramt=a.s===2?b:a},
-      step:b=>{for(const l of LOM)if(Math.hypot(b.x-l[0],b.y-l[1])<30){b.ned=true;b.nt=T;b.lx=l[0];b.ly=l[1];b.vx=b.vy=0;this.nede.push(b);beep(200,.25,'triangle',.28,80);if(b.s<2){score[b.s]++;this.punch[b.s]=0;fx.confetti(l[0],l[1],18,Math.atan2(500-l[1],375-l[0]),620);fx.ring(l[0],l[1],COL[b.s],80,14);tune([660,880],.07)}return}}});
+      step:b=>{const l=iHul(b,43,35);if(l){b.ned=true;b.nt=T;b.lx=l[0];b.ly=l[1];b.vx=b.vy=0;this.nede.push(b);beep(200,.25,'triangle',.28,80);if(b.s<2){score[b.s]++;this.punch[b.s]=0;fx.confetti(l[0],l[1],18,Math.atan2(500-l[1],375-l[0]),620);fx.ring(l[0],l[1],COL[b.s],80,14);tune([660,880],.07)}}}});
     if(!go&&q.t>.4)this.afgoer();
   },
   afgoer(){
@@ -182,46 +189,101 @@ const billard={name:'Billard',rule:'Skyd dine egne syv kugler i hullerne, og slu
   }
 };
 
-// ---------- Keglebillard ----------
-// Forenklede regler: 2 point pr. kegle, 4 for at ramme begge de andre kugler. Egen kugle må ikke vælte kegler.
-const KEG=[[0,0],[0,-47],[0,47],[-47,0],[47,0]];
-const kegle={name:'Keglebillard',rule:'Ram den andens kugle, så den vælter keglerne: 2 point stykket. Rammer du også den gule, får du 4. Vælter din egen kugle kegler, får den anden pointene. Først til 30.',goal:0,pause:[716,500],tile:['#1d8f8a','#0b5450','#fff'],
-  MAAL:30,
-  init(){barInit(this);this.turn=this.first=1-(this.first||0);this.B=[{s:0,x:290,y:740,vx:0,vy:0},{s:1,x:460,y:260,vx:0,vy:0},{s:4,x:375,y:this.turn?660:340,vx:0,vy:0}];this.aim=null;this.rul=false;this.slag=null;this.vent=0;this.rejs()},
-  rejs(){this.K=KEG.map((k,i)=>({x:375+k[0],y:500+k[1],nede:false,t:T+i*.05}))},
-  down(p){if(!this.aim&&!this.rul&&!this.done&&this.vent<=0)sigte.start(this,p)},
-  move(p){sigte.move(this,p)},
-  up(p,cancel){const a=this.aim;if(!a||a.id!==p.id)return;this.aim=null;const v=sigte.vel(a,1500);if(cancel||!v)return;const b=this.B[this.turn],m=Math.hypot(v[0],v[1]);this.slag={x:b.x,y:b.y,ux:v[0]/m,uy:v[1]/m,k:v[2],t:0,v};this.rul=true;this.ramt=[];this.gode=this.egne=0},
-  update(dt){
-    if(this.vent>0){this.vent-=dt;if(this.vent<=0){this.turn=1-this.turn;this.pladsen();this.rejs()}return}
-    if(!this.rul)return;const q=this.slag,me=this.B[this.turn];q.t+=dt;if(q.t>=.16&&!q.ok){q.ok=true;me.vx=q.v[0];me.vy=q.v[1];beep(420,.06,'triangle',.3,260);fx.burst(me.x,me.y,5,['#fff','#4fa0ff'],180,6)}if(!q.ok)return;
-    const go=rulKugler(this.B,dt,{
-      ram:(a,b)=>{if(a===me||b===me){const o=a===me?b:a;if(!this.ramt.includes(o.s))this.ramt.push(o.s)}},
-      step:b=>{const v=Math.hypot(b.vx,b.vy);if(v<12)return;for(const k of this.K)if(!k.nede&&Math.hypot(k.x-b.x,k.y-b.y)<BR+8){k.nede=true;k.t=T;k.a=Math.atan2(b.vy,b.vx)+rnd(-.5,.5);k.v=Math.min(130,40+v*.16);b.vx*=.95;b.vy*=.95;if(b===me)this.egne++;else this.gode++;beep(760+rnd(-80,80),.09,'square',.1,420);fx.burst(k.x,k.y,7,['#fff',SUN],260,8)}}});
-    if(!go&&q.t>.4){
-      this.rul=false;this.slag=null;for(const b of this.B)b.vx=b.vy=0;const s=this.turn,o=1-s,foerst=this.ramt[0]===o;let mig=0,ham=this.egne*2,m;
-      if(foerst){mig=this.gode*2+(this.ramt.includes(4)?4:0)}else ham+=2+this.gode*2;
-      m=mig?'+'+mig+'!':ham?(foerst?'Egen kugle!':this.ramt.length?'Gul først!':'Ved siden af!'):'Ingen point';score[s]+=mig;score[o]+=ham;if(mig)this.punch[s]=0;if(ham)this.punch[o]=0;
-      const n=ham?'+'+ham+'!':'';fx.pop(s?n:m,s?m:n,mig||m.length<9?96:66,1.5);if(mig){tune([523,659,784],.08);fx.confetti(375,500,14+mig*4,s?-Math.PI/2:Math.PI/2,900)}else beep(230,.3,'sawtooth',.14,120);this.vent=1.7;
-      if(Math.max(...score)>=this.MAAL&&score[0]!==score[1]){this.done=true;finish(score[0]>score[1]?0:1)}
-    }
+// ---------- Skomager (keglebillard) ----------
+// Regler efter skomarbillard.dk/regler, spillet fra 60 og ned:
+//  - Den farvede kugle er stødkugle for begge. Ét stød pr. tur.
+//  - Kegle 2, kongen alene 6, alle fem i ét gennemløb 16, kugle i hul 2.
+//  - Rødt (stødkuglen rammer begge hvide) 4, blegt (de hvide rammer hinanden) 4, men ikke begge dele.
+//  - Den pointgivende kugle skal have været i bande eller være ramt af en, der har. Ellers er det direkte: 6 skæve.
+//  - Vælter stødkuglen kegler, eller går den i hul, er alle point skæve og går til modstanderen.
+//  - Rammer ingen kugle bande eller hul, er det touche: 6 skæve og stødkuglen i hånden.
+//  - Man slutter ved selv at vælte en kegle eller på modstanderens skæve. Ellers mangler man 2.
+// Udeladt: trilning om udlægget, og regler om kø, krop og kegler, der flyttes med hånden.
+const KEG=[[0,0],[0,-47],[0,47],[-47,0],[47,0]],PLET=[316,684];
+const kegle={name:'Skomager',rule:'Stød den farvede kugle på en hvid, så de hvide vælter keglerne. Den hvide skal i bande først! Vælter din egen kugle kegler, får den anden pointene. Fra 60 og ned til 0.',goal:0,pause:[716,560],tile:['#1d8f8a','#0b5450','#fff'],
+  START:60,
+  init(){
+    barInit(this);score=[this.START,this.START];this.turn=this.first=1-(this.first||0);
+    this.B=[{s:this.turn,x:375,y:0,vx:0,vy:0},{s:2,x:375,y:PLET[0],vx:0,vy:0},{s:2,x:375,y:PLET[1],vx:0,vy:0}];this.K=KEG.map((k,i)=>({x:375+k[0],y:500+k[1],nede:false,ude:false,t:T+i*.05}));
+    this.aim=null;this.flyt=null;this.rul=false;this.slag=null;this.vent=0;this.skift=9;this.iHaand();
   },
-  // kugler må ikke ligge der, hvor keglerne rejses
-  pladsen(){for(const b of this.B)for(const k of KEG){const x=375+k[0],y=500+k[1];let g=0;while(Math.hypot(b.x-x,b.y-y)<BR+11&&g++<60){const a=Math.atan2(b.y-500,b.x-375)||.7;b.x+=Math.cos(a)*4;b.y+=Math.sin(a)*4}}},
-  tick(dt){barTick(this,dt)},
-  keglen(x,y,z,k){
+  fri(x,y,b){return !this.B.some(o=>o!==b&&!o.ned&&Math.hypot(o.x-x,o.y-y)<BR*2+1)&&!LOM.some(l=>Math.hypot(l[0]-x,l[1]-y)<50)},
+  // læg stødkuglen bag salvolinjen hos den, der har tur
+  iHaand(){const b=this.B[0],y=this.turn?210:790;b.ned=false;b.vx=b.vy=0;let x=375;for(let i=0;i<20;i++){x=375+(i%2?1:-1)*Math.ceil(i/2)*22;if(this.fri(x,y,b))break}b.x=x;b.y=y;this.haand=this.sat=true},
+  down(p){if(this.aim||this.flyt!==null||this.rul||this.done||this.vent>0)return;const b=this.B[0];if(this.haand&&Math.hypot(p.x-b.x,p.y-b.y)<55)this.flyt={id:p.id,x:p.x,y:p.y,ok:false};else sigte.start(this,p)},
+  move(p){
+    const f=this.flyt;if(!f||f.id!==p.id){sigte.move(this,p);return}if(!f.ok&&Math.hypot(p.x-f.x,p.y-f.y)<12)return;f.ok=true;
+    const b=this.B[0],x=clamp(p.x,BO[0]+BR,BO[1]-BR);let y=clamp(p.y,BO[2]+BR,BO[3]-BR);if(y>PLET[0]&&y<PLET[1])y=y<500?PLET[0]:PLET[1];if(this.fri(x,y,b)){b.x=x;b.y=y;this.sat=true}
+  },
+  up(p,cancel){
+    if(this.flyt&&this.flyt.id===p.id){this.flyt=null;return}const a=this.aim;if(!a||a.id!==p.id)return;this.aim=null;const v=sigte.vel(a,1500);if(cancel||!v)return;const b=this.B[0],m=Math.hypot(v[0],v[1]),ux=v[0]/m,uy=v[1]/m;
+    if(this.sat){const f=foerste(b,this.B,ux,uy),y=f.hit?f.hit.y:f.y;if(b.y<500?y<=500:y>=500){const t='Stød over midten først';fx.pop(this.turn?null:t,this.turn?t:null,54,1.3);beep(180,.2,'sawtooth',.12,120);return}}
+    this.slag={x:b.x,y:b.y,ux,uy,k:v[2],t:0,v};this.rul=true;this.haand=this.sat=false;this.nyt();
+  },
+  nyt(){for(const b of this.B){b.ok=false;b.pas=0}this.st={hvide:[],bande:false,roedt:false,blegt:false,dir:false,skaev:false,kg:[],hul:[]}},
+  // en kegle vælter; den kan tage nabokeglen med i faldet
+  vaelt(i,j,a,v){
+    const k=this.K[i],b=this.B[j],q=this.st;if(k.nede||k.ude)return;k.nede=true;k.t=T;k.a=a;k.v=Math.min(130,34+v*.14);q.kg.push([i,j,b.pas]);if(j===0){q.skaev=true;if(!q.hvide.length)q.dir=true}else if(!b.ok)q.dir=true;
+    beep(760+rnd(-80,80),.09,'square',.1,420);fx.burst(k.x,k.y,7,['#fff',SUN],260,8);
+    if(v>90)this.K.forEach((o,n)=>{if(o.nede||o.ude)return;const dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy),p=dx*Math.cos(a)+dy*Math.sin(a);if(p>0&&d<56&&Math.abs(dx*Math.sin(a)-dy*Math.cos(a))<14)this.vaelt(n,j,a,v*.6)});
+  },
+  ram(a,b){
+    const q=this.st,ok=a.ok||b.ok;a.ok=b.ok=ok;a.pas++;b.pas++;const i=this.B.indexOf(a),j=this.B.indexOf(b);
+    if(i===0||j===0){const w=i||j;if(!q.hvide.includes(w)){q.hvide.push(w);if(q.hvide.length===2){q.roedt=true;if(!ok)q.dir=true;fx.ring(this.B[w].x,this.B[w].y,COL[this.turn],80,12)}}}
+    else if(!q.blegt){q.blegt=true;if(!ok)q.dir=true;fx.ring(a.x,a.y,'#fff',80,12)}
+  },
+  hul(b,l){const j=this.B.indexOf(b),q=this.st;b.ned=true;b.nt=T;b.lx=l[0];b.ly=l[1];b.vx=b.vy=0;q.hul.push(j);q.bande=true;if(j===0)q.skaev=true;else if(!b.ok)q.dir=true;beep(200,.25,'triangle',.28,80);fx.ring(l[0],l[1],'#fff',70,12)},
+  update(dt){
+    if(this.vent>0){this.vent-=dt;if(this.vent<=0)this.naeste();return}
+    if(!this.rul)return;const q=this.slag,me=this.B[0];q.t+=dt;if(q.t>=.16&&!q.ok){q.ok=true;me.vx=q.v[0];me.vy=q.v[1];beep(420,.06,'triangle',.3,260);fx.burst(me.x,me.y,5,['#fff','#4fa0ff'],180,6)}if(!q.ok)return;
+    const go=rulKugler(this.B,dt,{ram:(a,b)=>this.ram(a,b),bande:b=>{b.ok=true;b.pas++;this.st.bande=true},
+      step:b=>{const l=iHul(b,40,33);if(l){this.hul(b,l);return}const v=Math.hypot(b.vx,b.vy);if(v<12)return;this.K.forEach((k,i)=>{if(k.nede||k.ude||Math.hypot(k.x-b.x,k.y-b.y)>=BR+8)return;const n=Math.atan2(k.y-b.y,k.x-b.x),r=Math.atan2(b.vy,b.vx),a=Math.atan2(Math.sin(n)+Math.sin(r),Math.cos(n)+Math.cos(r));this.vaelt(i,this.B.indexOf(b),a,v);b.vx*=.95;b.vy*=.95})}});
+    if(!go&&q.t>.4)this.doem();
+  },
+  // tæl stødet sammen
+  regn(){
+    const q=this.st,n=q.kg.length,alle=n===5&&q.kg.every(k=>k[1]===q.kg[0][1]&&k[2]===q.kg[0][2]),konge=n===1&&q.kg[0][0]===0&&!this.K.some(k=>k.ude);
+    const pk=alle?16:konge?6:2*n,ph=2*q.hul.length,pr=q.roedt||q.blegt?4:0,touche=!q.bande,dir=q.dir||!q.hvide.length,fejl=touche||dir||q.skaev,pt=pk+ph+pr+(touche||dir?6:0),L=[];
+    if(q.roedt)L.push('Rødt');else if(q.blegt)L.push('Blegt');if(alle)L.push('Alle fem');else if(konge)L.push('Kongen');else if(n)L.push(n+(n>1?' kegler':' kegle'));if(ph)L.push('hul');
+    return{pt,fejl,touche,dir,n,navn:fejl?(touche?'Touche':dir?'Direkte':'Skæve'):L.join(' + ')};
+  },
+  doem(){
+    this.rul=false;this.slag=null;for(const b of this.B)b.vx=b.vy=0;const r=this.regn(),s=this.turn,w=r.fejl?1-s:s;this.res=r;let slut=false;
+    if(r.pt){score[w]-=r.pt;this.punch[w]=0;if(score[w]<=0){if(r.fejl||r.n){score[w]=0;slut=true}else score[w]=2}}
+    const m=r.pt?(r.fejl?r.navn+'! '+r.pt+' til ':r.navn+': '+r.pt):'Ingen point',t=x=>r.fejl?m+(x===w?'dig':'den anden'):m;fx.pop(t(0),t(1),m.length>17?46:m.length>12?58:72,1.9);
+    if(r.fejl){beep(230,.35,'sawtooth',.16,100);fx.shake=6}else if(r.pt){tune(r.pt>9?[523,659,784,1047,1319]:[523,659,784],.08);fx.confetti(375,500,12+r.pt*4,s?-Math.PI/2:Math.PI/2,900)}
+    this.haandNu=r.touche||this.st.hul.includes(0);if(slut){this.done=true;finish(w);overIn=2.4}else this.vent=2;
+  },
+  naeste(){
+    const [r,a,b]=this.B,H=this.st.hul;this.turn=1-this.turn;r.s=this.turn;this.skift=0;
+    // hvid i hul lægges på pletten i modsat ende af den anden hvide; ligger den røde der, venter den et stød
+    const til=(w,o,y)=>{const yy=o&&!o.ned?(o.y<500?PLET[1]:PLET[0]):y;if(!r.ned&&Math.hypot(r.x-375,r.y-yy)<BR*2+1||o&&!o.ned&&Math.hypot(o.x-375,o.y-yy)<BR*2+1){w.nt=-9;return}w.ned=false;w.x=375;w.y=yy;w.vx=w.vy=0;w.nt=0};
+    if(a.ned&&b.ned){til(a,null,PLET[0]);til(b,null,PLET[1])}else if(a.ned)til(a,b);else if(b.ned)til(b,a);
+    this.haand=this.sat=false;if(H.includes(0))this.iHaand();else if(this.haandNu)this.haand=true;
+    // keglerne rejses, undtagen hvor en kugle ligger i vejen
+    this.K.forEach((k,i)=>{const spaer=this.B.some(o=>!o.ned&&Math.hypot(o.x-k.x,o.y-k.y)<BR+8);if(spaer&&(k.nede||k.ude)){k.ude=true;k.nede=false}else if(!spaer&&(k.nede||k.ude)){k.ude=k.nede=false;k.t=T+i*.05}});
+  },
+  tick(dt){barTick(this,dt);this.skift+=dt},
+  keglen(x,y,z,k,konge){
     c.save();c.translate(x,y);if(k&&k.nede){const q=clamp((T-k.t)/.4,0,1),e=1-(1-q)**2;c.globalAlpha=T-k.t>1?Math.max(0,1-(T-k.t-1)*2):1;c.translate(Math.cos(k.a)*k.v*e,Math.sin(k.a)*k.v*e);c.rotate((k.a+Math.PI/2)*e+q*5*(1-q))}else c.scale(z,z);
-    oval(5,9,12,8,'rgba(0,45,20,.35)');c.fillStyle='#cfd6d1';c.beginPath();c.moveTo(-8,9);c.bezierCurveTo(-13,-6,-3,-10,-4,-20);c.lineTo(5,-20);c.bezierCurveTo(4,-10,14,-6,9,9);c.quadraticCurveTo(0,15,-8,9);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-8,8);c.bezierCurveTo(-13,-6,-3,-10,-4,-20);c.lineTo(3,-20);c.bezierCurveTo(2,-10,9,-6,5,9);c.quadraticCurveTo(-2,12,-8,8);c.fill();disc(0,-24,7.5,'#cfd6d1');disc(-1,-25,7,'#fff');c.fillStyle='#f0402e';c.fillRect(-4.5,-17,9.5,4);c.restore();
+    oval(5,9,12,8,'rgba(0,45,20,.35)');c.fillStyle='#cfd6d1';c.beginPath();c.moveTo(-8,9);c.bezierCurveTo(-13,-6,-3,-10,-4,-20);c.lineTo(5,-20);c.bezierCurveTo(4,-10,14,-6,9,9);c.quadraticCurveTo(0,15,-8,9);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(-8,8);c.bezierCurveTo(-13,-6,-3,-10,-4,-20);c.lineTo(3,-20);c.bezierCurveTo(2,-10,9,-6,5,9);c.quadraticCurveTo(-2,12,-8,8);c.fill();disc(0,-24,7.5,'#cfd6d1');disc(-1,-25,7,konge?SUN:'#fff');c.fillStyle=konge?'#c98700':'#f0402e';c.fillRect(-4.5,-17,9.5,4);
+    if(konge){c.fillStyle=SUN;c.beginPath();c.moveTo(-7,-29);c.lineTo(-9,-39);c.lineTo(-3,-34);c.lineTo(0,-41);c.lineTo(3,-34);c.lineTo(9,-39);c.lineTo(7,-29);c.fill()}c.restore();
   },
   draw(){
-    bg('keg',()=>{bord([]);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=3;c.beginPath();c.moveTo(BO[0]+6,500);c.lineTo(BO[1]-6,500);c.stroke();disc(375,500,84,'rgba(255,255,255,.09)');for(const k of KEG)disc(375+k[0],500+k[1],7,'rgba(0,50,25,.4)')});
-    const s=this.turn,me=this.B[s];for(const k of this.K)if(k.nede)this.keglen(k.x,k.y,1,k);
-    if(!this.rul&&!this.aim&&!this.done&&this.vent<=0){c.strokeStyle='#fff';c.lineWidth=5;c.globalAlpha=.75;c.beginPath();c.arc(me.x,me.y,28+Math.sin(T*6)*4,0,TAU);c.stroke();c.globalAlpha=1}
-    const L=[...this.B.map(b=>[b.y,()=>kugle(b,{look:b===me?[375-b.x,500-b.y]:[me.x-b.x,me.y-b.y],mood:Math.hypot(b.vx,b.vy)>300?'bange':'glad'})]),...this.K.filter(k=>!k.nede).map(k=>[k.y,()=>this.keglen(k.x,k.y,elastic((T-k.t)/.6))])].sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
-    koe(this,me,this.B,s,this.slag);bars(this,this.rul?'Kuglerne ruller':this.vent>0?'':'Dit stød!');
+    bg('keg',()=>{bord(LOM);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=3;for(const y of PLET){c.beginPath();c.moveTo(BO[0]+6,y);c.lineTo(BO[1]-6,y);c.stroke();disc(375,y,6,'rgba(255,255,255,.65)')}c.strokeRect(375-47,500-47,94,94);for(const k of KEG)disc(375+k[0],500+k[1],7,'rgba(0,50,25,.4)')});
+    const s=this.turn,me=this.B[0],klar=!this.rul&&!this.done&&this.vent<=0;
+    if(this.haand&&klar){c.fillStyle='rgba(255,255,255,'+(.1+.05*Math.sin(T*5))+')';c.fillRect(BO[0],PLET[1],BO[1]-BO[0],BO[3]-PLET[1]);c.fillRect(BO[0],BO[2],BO[1]-BO[0],PLET[0]-BO[2])}
+    this.K.forEach((k,i)=>{if(k.nede)this.keglen(k.x,k.y,1,k,i===0)});
+    for(const b of this.B)if(b.ned){const z=1-(T-b.nt)/.3;if(z>0&&z<=1)kugle({...b,x:lerp(b.lx,b.x,z),y:lerp(b.ly,b.y,z)},{z})}
+    if(klar&&!this.aim&&!me.ned){c.strokeStyle='#fff';c.lineWidth=5;c.globalAlpha=.75;c.beginPath();c.arc(me.x,me.y,28+Math.sin(T*6)*4,0,TAU);c.stroke();c.globalAlpha=1;
+      if(this.haand){c.fillStyle='#fff';for(let i=0;i<4;i++){c.save();c.translate(me.x,me.y);c.rotate(i*Math.PI/2);const d=42+Math.sin(T*5)*3;c.beginPath();c.moveTo(d+10,0);c.lineTo(d,-8);c.lineTo(d,8);c.fill();c.restore()}}}
+    if(this.skift<.6&&!me.ned){c.globalAlpha=1-this.skift/.6;c.strokeStyle=COL[s];c.lineWidth=10;c.beginPath();c.arc(me.x,me.y,BR+this.skift*90,0,TAU);c.stroke();c.globalAlpha=1}
+    const L=[...this.B.filter(b=>!b.ned).map(b=>[b.y,()=>kugle(b,{z:b===me&&this.skift<.7?.6+.4*elastic(this.skift/.7):1,look:[375-b.x,500-b.y],mood:Math.hypot(b.vx,b.vy)>300?'bange':'glad'})]),...this.K.filter(k=>!k.nede&&!k.ude).map(k=>[k.y,()=>this.keglen(k.x,k.y,elastic((T-k.t)/.6),null,k===this.K[0])])].sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();
+    if(!me.ned||this.slag)koe(this,me,this.B,s,this.slag,true);
+    bars(this,this.rul?'Kuglerne ruller':this.vent>0||this.done?'':this.haand?'Flyt eller stød!':'Dit stød!');
   },
   scene(){
-    const u=T%2.8,q=clamp(u/.7,0,1);oval(0,48,146,38,'#0b5450');oval(0,42,140,34,'#2fbd5f');[[0,-4],[-34,14],[34,14],[-16,34],[20,34]].forEach(([x,y],i)=>{const f=u-.62-i*.05,z=1.35;c.save();c.translate(x,y);c.scale(z,z);if(f>0){const e=1-(1-Math.min(1,f*2.5))**2,a=-1.4+i*.6;c.globalAlpha=u>2.4?(2.8-u)*2.5:1;c.translate(Math.sin(a)*44*e,-Math.cos(a)*30*e);c.rotate(a*e*1.4)}this.keglen(0,0,1);c.restore()});
-    c.save();c.translate(lerp(-150,-46,q)+(u>.7?-Math.min(1,(u-.7)*3)*14:0),24);c.scale(1.7,1.7);kugle({x:0,y:0,s:0},{look:[60,0]});c.restore();c.save();const r=clamp((u-.62)/.7,0,1);c.translate(lerp(-10,118,r),26);c.scale(1.7,1.7);kugle({x:0,y:0,s:1},{look:[-60,0],mood:r>0&&r<1?'bange':'glad'});c.restore();
+    const u=T%2.8,q=clamp(u/.6,0,1),w=(T/2.8|0)%2;oval(0,48,146,38,'#0b5450');oval(0,42,140,34,'#2fbd5f');[[0,-4],[-34,14],[34,14],[-16,34],[20,34]].forEach(([x,y],i)=>{const f=u-1.05-i*.05,z=1.35;c.save();c.translate(x,y);c.scale(z,z);if(f>0){const e=1-(1-Math.min(1,f*2.5))**2,a=-1.4+i*.6;c.globalAlpha=u>2.4?(2.8-u)*2.5:1;c.translate(Math.sin(a)*44*e,-Math.cos(a)*30*e);c.rotate(a*e*1.4)}this.keglen(0,0,1,null,i===0);c.restore()});
+    const r=clamp((u-.6)/.45,0,1),k=(x,y,s)=>{c.save();c.translate(x,y);c.scale(1.7,1.7);kugle({x:0,y:0,s},{look:[60,0]});c.restore()};k(lerp(-150,-108,q),lerp(66,30,q),w);k(r<1?lerp(-72,-20,r):lerp(-20,112,clamp((u-1.05)/.6,0,1)),r<1?lerp(20,-52,r)+0:lerp(-52,30,clamp((u-1.05)/.6,0,1)),2);
   }
 };
